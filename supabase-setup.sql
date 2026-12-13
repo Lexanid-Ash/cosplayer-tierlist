@@ -565,6 +565,7 @@ revoke all on public.cosplayer_profiles from public, anon, authenticated;
 grant select on public.cosplayer_profiles to anon, authenticated;
 
 revoke all on public.cosplayer_moderators from public, anon, authenticated;
+grant select (user_id) on public.cosplayer_moderators to authenticated;
 revoke all on public.cosplayer_claim_requests from public, anon, authenticated;
 grant select on public.cosplayer_claim_requests to authenticated;
 
@@ -647,6 +648,11 @@ drop policy if exists "Anyone can view profiles" on public.cosplayer_profiles;
 create policy "Anyone can view profiles"
   on public.cosplayer_profiles for select to anon, authenticated
   using (true);
+
+drop policy if exists "Users can view their moderator status" on public.cosplayer_moderators;
+create policy "Users can view their moderator status"
+  on public.cosplayer_moderators for select to authenticated
+  using (user_id = auth.uid());
 
 drop policy if exists "Users can view their own claim requests" on public.cosplayer_claim_requests;
 create policy "Users can view their own claim requests"
