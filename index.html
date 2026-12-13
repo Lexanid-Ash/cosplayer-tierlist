@@ -67,6 +67,105 @@
       color: var(--muted);
     }
 
+    .account-area {
+      margin: 0 0 24px;
+      padding: 18px;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      background: color-mix(in srgb, var(--panel) 94%, transparent);
+      box-shadow: 0 18px 55px #00000020;
+    }
+
+    .account-toolbar, .account-toolbar-actions, .account-tabs, .account-card-heading {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .account-toolbar .eyebrow { margin-bottom: 2px; }
+    .account-state { margin: 0; color: var(--muted); font-size: .85rem; }
+    .account-toolbar-actions button, .account-tabs button { min-height: 36px; padding: 0 12px; }
+    .account-toolbar-actions span { color: var(--accent); }
+    .account-panel { display: grid; gap: 14px; margin-top: 16px; }
+    .account-tabs { justify-content: flex-start; }
+    .account-view { display: grid; gap: 14px; }
+    .account-form-grid, .account-two-column, .inbox-layout, .public-profile-layout {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .account-card, .public-profile-card, .inbox-thread, .community-owner-card {
+      min-width: 0;
+      padding: 14px;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: var(--panel-raised);
+    }
+
+    .account-card h3, .public-profile-card h3 { margin: 0 0 10px; font-size: 1rem; }
+    .account-card form, .account-field-stack { display: grid; gap: 10px; }
+    .account-card button { justify-self: start; }
+    .account-help, .account-status, .account-empty { margin: 0; color: var(--muted); font-size: .82rem; }
+    .account-status.error { color: var(--danger); }
+    .account-avatar {
+      width: 76px;
+      height: 76px;
+      border: 1px solid var(--line);
+      border-radius: 50%;
+      background: var(--panel);
+      object-fit: cover;
+    }
+
+    .account-profile-heading, .public-profile-heading {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .account-profile-heading p, .public-profile-heading p { margin: 0; color: var(--muted); }
+    .profile-results, .notification-list, .claim-list, .owned-cosplayer-list, .inbox-contacts {
+      display: grid;
+      gap: 8px;
+    }
+
+    .profile-result, .notification-item, .claim-item, .owned-cosplayer-item, .inbox-contact {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: var(--panel);
+    }
+
+    .notification-item.unread { border-color: #785a93; background: #30243a; }
+    .inbox-layout { grid-template-columns: minmax(180px, .7fr) minmax(0, 1.3fr); }
+    .inbox-thread { display: grid; grid-template-rows: auto minmax(120px, 1fr) auto; gap: 10px; }
+    .inbox-messages { display: grid; align-content: start; gap: 8px; max-height: 360px; overflow: auto; }
+    .message-bubble { max-width: 90%; padding: 8px 11px; border-radius: 12px; background: #30243a; overflow-wrap: anywhere; }
+    .message-bubble.own { justify-self: end; background: #4a3560; }
+    .message-bubble small { display: block; margin-top: 4px; color: var(--muted); font-size: .68rem; }
+    .message-compose { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
+    .public-profile-layout { grid-template-columns: auto minmax(0, 1fr); align-items: start; }
+    .public-profile-copy p { margin: 4px 0; color: var(--muted); }
+    .public-profile-cosplayers { grid-column: 1 / -1; }
+    .profile-owned-link { color: var(--accent); cursor: pointer; }
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
     .add-panel, .list-panel {
       border: 1px solid var(--line);
       border-radius: 18px;
@@ -776,6 +875,13 @@
 
     @media (max-width: 600px) {
       .shell { padding-top: 42px; }
+      .account-area { padding: 14px; }
+      .account-form-grid, .account-two-column, .inbox-layout { grid-template-columns: 1fr; }
+      .account-toolbar { align-items: flex-start; }
+      .account-toolbar-actions { width: 100%; }
+      .account-toolbar-actions button { flex: 1; }
+      .public-profile-layout { grid-template-columns: 1fr; }
+      .public-profile-cosplayers { grid-column: auto; }
       .add-form { grid-template-columns: minmax(0, 1fr) 96px; }
       .add-form button { grid-column: 1 / -1; }
       .panel-heading { display: block; }
@@ -804,6 +910,137 @@
     <p class="eyebrow">Your personal ranking</p>
     <h1>Cosplayer<br>Tierlist</h1>
     <p class="intro">Add your favorite cosplayers and put them exactly where they belong. Change a rank any time — everyone below will shift into place.</p>
+
+    <section class="account-area" aria-label="Community accounts and messages">
+      <div class="account-toolbar">
+        <div>
+          <p class="eyebrow">Community account</p>
+          <p class="account-state" id="account-state">Not signed in</p>
+        </div>
+        <div class="account-toolbar-actions">
+          <button type="button" id="account-toggle">Account</button>
+          <button type="button" id="notifications-toggle">Notifications <span id="notification-count"></span></button>
+          <button type="button" id="inbox-toggle">Inbox <span id="inbox-count"></span></button>
+        </div>
+      </div>
+      <div class="account-panel" id="account-panel" hidden>
+        <nav class="account-tabs" aria-label="Account sections">
+          <button type="button" data-account-tab="account">My account</button>
+          <button type="button" data-account-tab="profiles">Profiles</button>
+          <button type="button" data-account-tab="notifications">Notifications</button>
+          <button type="button" data-account-tab="inbox">Inbox</button>
+          <button type="button" data-account-tab="ownership">Ownership</button>
+        </nav>
+        <p class="account-status" id="account-status" role="status" aria-live="polite"></p>
+        <section class="account-view" id="account-view-account">
+          <div class="account-form-grid" id="auth-forms">
+            <section class="account-card">
+              <h3>Create account</h3>
+              <form id="sign-up-form">
+                <label>Username <input name="username" minlength="3" maxlength="24" pattern="[A-Za-z0-9_]+" autocomplete="username" required></label>
+                <label>Display name <input name="displayName" maxlength="60" autocomplete="name" required></label>
+                <label>Email <input name="email" type="email" autocomplete="email" required></label>
+                <label>Password <input name="password" type="password" minlength="8" autocomplete="new-password" required></label>
+                <button type="submit">Create account</button>
+              </form>
+              <p class="account-help">Use a unique username. Email confirmation may be required by the Supabase project.</p>
+            </section>
+            <section class="account-card">
+              <h3>Sign in</h3>
+              <form id="sign-in-form">
+                <label>Email <input name="email" type="email" autocomplete="email" required></label>
+                <label>Password <input name="password" type="password" autocomplete="current-password" required></label>
+                <button type="submit">Sign in</button>
+              </form>
+            </section>
+          </div>
+          <div class="account-two-column" id="profile-editor" hidden>
+            <section class="account-card">
+              <div class="account-card-heading">
+                <h3>Your profile</h3>
+                <button type="button" class="btn-ghost" id="sign-out-button">Sign out</button>
+              </div>
+              <div class="account-profile-heading">
+                <img class="account-avatar" id="my-avatar-preview" alt="Your account profile picture" hidden>
+                <p id="my-profile-label"></p>
+              </div>
+              <form id="account-profile-form">
+                <label>Username <input name="username" minlength="3" maxlength="24" pattern="[A-Za-z0-9_]+" required></label>
+                <label>Display name <input name="displayName" maxlength="60" required></label>
+                <label>Bio <textarea name="bio" maxlength="500" rows="3"></textarea></label>
+                <label>Account profile picture <input id="avatar-file" name="avatar" type="file" accept="image/*"></label>
+                <p class="account-help">This changes only your account avatar; it never replaces a cosplayer’s shared photo.</p>
+                <button type="submit">Save profile</button>
+              </form>
+            </section>
+            <section class="account-card">
+              <h3>Find profiles</h3>
+              <form id="profile-search-form">
+                <label>Search username or display name <input id="profile-search-input" name="query" maxlength="60" required></label>
+                <button type="submit">Search</button>
+              </form>
+              <div class="profile-results" id="profile-search-results"></div>
+            </section>
+          </div>
+        </section>
+        <section class="account-view" id="account-view-profiles" hidden>
+          <div class="account-card">
+            <h3>Cosplayer profiles</h3>
+            <form id="profile-search-form-secondary">
+              <label>Search username or display name <input id="profile-search-input-secondary" maxlength="60" required></label>
+              <button type="submit">Search</button>
+            </form>
+            <div class="profile-results" id="profile-search-results-secondary"></div>
+          </div>
+          <article class="public-profile-card" id="public-profile-card" hidden></article>
+        </section>
+        <section class="account-view" id="account-view-notifications" hidden>
+          <div class="account-card">
+            <div class="account-card-heading"><h3>Notifications</h3><button type="button" id="mark-notifications-read">Mark all read</button></div>
+            <div class="notification-list" id="notification-list"></div>
+          </div>
+        </section>
+        <section class="account-view" id="account-view-inbox" hidden>
+          <div class="account-card">
+            <h3>Private inbox</h3>
+            <div class="inbox-layout">
+              <div class="inbox-contacts" id="inbox-contacts"></div>
+              <section class="inbox-thread" aria-label="Message conversation">
+                <strong id="conversation-title">Choose a profile to start a conversation.</strong>
+                <div class="inbox-messages" id="inbox-messages"></div>
+                <form class="message-compose" id="message-form">
+                  <label class="sr-only" for="message-input">Write a message</label>
+                  <input id="message-input" name="message" maxlength="2000" placeholder="Write a private message…" required>
+                  <button type="submit">Send</button>
+                </form>
+              </section>
+            </div>
+          </div>
+        </section>
+        <section class="account-view" id="account-view-ownership" hidden>
+          <div class="account-two-column">
+            <section class="account-card">
+              <h3>Your community cosplayers</h3>
+              <div class="owned-cosplayer-list" id="owned-cosplayer-list"></div>
+            </section>
+            <div class="account-field-stack">
+              <section class="account-card">
+                <h3>Find a community cosplayer</h3>
+                <form id="community-entry-search-form">
+                  <label>Name <input id="community-entry-search-input" maxlength="80" required></label>
+                  <button type="submit">Search</button>
+                </form>
+                <div class="profile-results" id="community-entry-results"></div>
+              </section>
+              <section class="account-card">
+                <h3>Ownership requests</h3>
+                <div class="claim-list" id="claim-list"></div>
+              </section>
+            </div>
+          </div>
+        </section>
+      </div>
+    </section>
 
     <section class="add-panel" aria-labelledby="add-heading">
       <div class="panel-heading">
@@ -947,6 +1184,45 @@
     const sharedPhotoStatus = document.querySelector("#shared-photo-status");
     const sharedFacebookStatus = document.querySelector("#shared-facebook-status");
     const photoVotePanel = document.querySelector("#photo-vote-panel");
+    const accountState = document.querySelector("#account-state");
+    const accountPanel = document.querySelector("#account-panel");
+    const accountStatus = document.querySelector("#account-status");
+    const accountToggle = document.querySelector("#account-toggle");
+    const notificationsToggle = document.querySelector("#notifications-toggle");
+    const inboxToggle = document.querySelector("#inbox-toggle");
+    const authForms = document.querySelector("#auth-forms");
+    const profileEditor = document.querySelector("#profile-editor");
+    const accountProfileForm = document.querySelector("#account-profile-form");
+    const signUpForm = document.querySelector("#sign-up-form");
+    const signInForm = document.querySelector("#sign-in-form");
+    const profileSearchForm = document.querySelector("#profile-search-form");
+    const profileSearchFormSecondary = document.querySelector("#profile-search-form-secondary");
+    const profileSearchInput = document.querySelector("#profile-search-input");
+    const profileSearchInputSecondary = document.querySelector("#profile-search-input-secondary");
+    const profileSearchResults = document.querySelector("#profile-search-results");
+    const profileSearchResultsSecondary = document.querySelector("#profile-search-results-secondary");
+    const publicProfileCard = document.querySelector("#public-profile-card");
+    const notificationList = document.querySelector("#notification-list");
+    const claimList = document.querySelector("#claim-list");
+    const ownedCosplayerList = document.querySelector("#owned-cosplayer-list");
+    const inboxContacts = document.querySelector("#inbox-contacts");
+    const inboxMessages = document.querySelector("#inbox-messages");
+    const avatarFileInput = document.querySelector("#avatar-file");
+    const avatarPreview = document.querySelector("#my-avatar-preview");
+    const profileLabel = document.querySelector("#my-profile-label");
+    const communityEntrySearchForm = document.querySelector("#community-entry-search-form");
+    const communityEntrySearchInput = document.querySelector("#community-entry-search-input");
+    const communityEntryResults = document.querySelector("#community-entry-results");
+    const conversationTitle = document.querySelector("#conversation-title");
+    const messageForm = document.querySelector("#message-form");
+    const messageInput = document.querySelector("#message-input");
+    const notificationCount = document.querySelector("#notification-count");
+    const inboxCount = document.querySelector("#inbox-count");
+    const accountTabs = document.querySelector(".account-tabs");
+    const signOutButton = document.querySelector("#sign-out-button");
+    const markNotificationsReadButton = document.querySelector("#mark-notifications-read");
+    const sharedCosplayerOwners = new Map();
+    const publicProfileCache = new Map();
     const sharedPhotos = new Map();
     const sharedFacebookUrls = new Map();
     const sharedCosplayerNames = new Map();
@@ -955,7 +1231,7 @@
     const photoVoteCardElements = new Map();
     const photoVoteResults = [];
     const sharedPhotoBucket = "cosplayer-photos";
-    const photoVoterIdKey = "cosplayer-photo-voter-v1";
+    const authSessionStorageKey = "cosplayer-account-session-v1";
     const supabaseConfig = window.COSPLAYER_SUPABASE_CONFIG || {};
     const supabaseUrl = typeof supabaseConfig.url === "string" ? supabaseConfig.url.replace(/\/+$/, "") : "";
     const supabaseAnonKey = typeof supabaseConfig.anonKey === "string" ? supabaseConfig.anonKey : "";
@@ -970,6 +1246,13 @@
     let sharedFacebookLoadInProgress = false;
     let sharedNameLoadInProgress = false;
     let sharedNameRefreshTimer = 0;
+    let authSession = loadStoredAuthSession();
+    let currentUser = authSession ? authSession.user : null;
+    let currentProfile = null;
+    let currentConversationUser = null;
+    let accountRefreshTimer = 0;
+    let sessionRefreshPromise = null;
+    let pendingAvatarData = "";
 
     photoVotePanel.addEventListener("click", (event) => {
       const target = event.target instanceof Element ? event.target.closest("button[data-proposal-id]") : null;
@@ -988,6 +1271,309 @@
       importStatus.classList.toggle("error", Boolean(isError));
       showStatus(message, isError);
     }
+
+    accountToggle.addEventListener("click", () => {
+      accountPanel.hidden = !accountPanel.hidden;
+      if (!accountPanel.hidden) setAccountTab("account");
+    });
+    notificationsToggle.addEventListener("click", () => {
+      accountPanel.hidden = false;
+      setAccountTab(currentUser ? "notifications" : "account");
+    });
+    inboxToggle.addEventListener("click", () => {
+      accountPanel.hidden = false;
+      setAccountTab(currentUser ? "inbox" : "account");
+    });
+    accountTabs.addEventListener("click", (event) => {
+      const tab = event.target.closest("[data-account-tab]");
+      if (tab) setAccountTab(tab.dataset.accountTab);
+    });
+
+    signUpForm.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      if (!sharedPhotosEnabled) {
+        showAccountStatus("Connect Supabase before creating an account.", true);
+        return;
+      }
+      const values = new FormData(signUpForm);
+      const username = String(values.get("username") || "").trim().toLowerCase();
+      const displayName = String(values.get("displayName") || "").trim();
+      const email = String(values.get("email") || "").trim();
+      const password = String(values.get("password") || "");
+      try {
+        const data = await supabaseAuthRequest("/signup", {
+          email,
+          password,
+          data: { username, display_name: displayName }
+        });
+        signUpForm.reset();
+        if (data.access_token || data.session?.access_token) {
+          await completeSignIn(data);
+          showAccountStatus(`Welcome, ${displayName}. Your profile is ready.`);
+        } else {
+          showAccountStatus("Check your email to confirm the account, then sign in to finish setting up your profile.");
+        }
+      } catch (error) {
+        showAccountStatus(error instanceof Error ? error.message : "The account could not be created.", true);
+      }
+    });
+
+    signInForm.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      if (!sharedPhotosEnabled) {
+        showAccountStatus("Connect Supabase before signing in.", true);
+        return;
+      }
+      const values = new FormData(signInForm);
+      try {
+        const data = await supabaseAuthRequest("/token?grant_type=password", {
+          email: String(values.get("email") || "").trim(),
+          password: String(values.get("password") || "")
+        });
+        await completeSignIn(data);
+        signInForm.reset();
+        showAccountStatus(`Welcome back, ${currentProfile.display_name}.`);
+      } catch (error) {
+        showAccountStatus(error instanceof Error ? error.message : "Sign-in failed.", true);
+      }
+    });
+
+    signOutButton.addEventListener("click", async () => {
+      try {
+        await signOutAccount();
+      } catch (error) {
+        showAccountStatus(error instanceof Error ? error.message : "Sign-out failed.", true);
+      }
+    });
+
+    accountProfileForm.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      try {
+        await saveAccountProfile();
+      } catch (error) {
+        showAccountStatus(error instanceof Error ? error.message : "Your profile could not be saved.", true);
+      }
+    });
+
+    avatarFileInput.addEventListener("change", async () => {
+      const file = avatarFileInput.files[0];
+      if (!file) return;
+      try {
+        pendingAvatarData = await resizePhoto(file);
+        avatarPreview.src = pendingAvatarData;
+        avatarPreview.hidden = false;
+        showAccountStatus("Profile picture preview ready. Save your profile to publish it.");
+      } catch (error) {
+        pendingAvatarData = "";
+        avatarFileInput.value = "";
+        showAccountStatus(error instanceof Error ? error.message : "The profile picture could not be prepared.", true);
+      }
+    });
+
+    async function handleProfileSearch(event, input, results) {
+      event.preventDefault();
+      try {
+        await searchPublicProfiles(input.value, results);
+      } catch (error) {
+        showAccountStatus(error instanceof Error ? error.message : "Profile search failed.", true);
+      }
+    }
+
+    profileSearchForm.addEventListener("submit", (event) =>
+      handleProfileSearch(event, profileSearchInput, profileSearchResults)
+    );
+    profileSearchFormSecondary.addEventListener("submit", (event) =>
+      handleProfileSearch(event, profileSearchInputSecondary, profileSearchResultsSecondary)
+    );
+
+    communityEntrySearchForm.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      if (!currentUser) {
+        showAccountStatus("Sign in to request ownership of a community cosplayer.", true);
+        return;
+      }
+      try {
+        await searchCommunityEntries(communityEntrySearchInput.value);
+      } catch (error) {
+        showAccountStatus(error instanceof Error ? error.message : "Community search failed.", true);
+      }
+    });
+
+    communityEntryResults.addEventListener("click", async (event) => {
+      const button = event.target.closest("button[data-request-claim]");
+      if (!button) return;
+      try {
+        await callAccountRpc("request_cosplayer_claim", { p_name_key: button.dataset.requestClaim });
+        showAccountStatus("Ownership request sent. The current owner or a moderator will review it.");
+        await refreshAccountActivity();
+      } catch (error) {
+        showAccountStatus(error instanceof Error ? error.message : "The ownership request could not be sent.", true);
+      }
+    });
+
+    claimList.addEventListener("click", async (event) => {
+      const button = event.target.closest("button[data-resolve-claim]");
+      if (!button) return;
+      try {
+        await callAccountRpc("resolve_cosplayer_claim", {
+          p_request_id: button.dataset.resolveClaim,
+          p_approve: button.dataset.approve === "true"
+        });
+        showAccountStatus(button.dataset.approve === "true" ? "Ownership request approved." : "Ownership request declined.");
+        await refreshAccountActivity();
+        await loadSharedCosplayerDirectory();
+      } catch (error) {
+        showAccountStatus(error instanceof Error ? error.message : "The ownership request could not be reviewed.", true);
+      }
+    });
+
+    ownedCosplayerList.addEventListener("submit", async (event) => {
+      const renameForm = event.target.closest("form.owned-cosplayer-rename");
+      if (!renameForm) return;
+      event.preventDefault();
+      const oldNameKey = renameForm.dataset.nameKey;
+      const newName = String(new FormData(renameForm).get("displayName") || "").trim();
+      try {
+        await callAccountRpc("rename_owned_cosplayer", {
+          p_old_name_key: oldNameKey,
+          p_new_display_name: newName
+        });
+        cosplayers.forEach((person) => {
+          if (normalizeName(person.name) === oldNameKey) person.name = newName;
+        });
+        const rankingsSaved = save();
+        render();
+        await loadSharedCosplayerDirectory();
+        await loadSharedPhotoLibrary();
+        await refreshOwnershipPanel();
+        showAccountStatus(rankingsSaved
+          ? `Community cosplayer renamed to ${newName}.`
+          : `The community entry was renamed, but your local ranking could not be saved.`, !rankingsSaved);
+      } catch (error) {
+        showAccountStatus(error instanceof Error ? error.message : "The community cosplayer could not be renamed.", true);
+      }
+    });
+
+    ownedCosplayerList.addEventListener("click", async (event) => {
+      const releaseButton = event.target.closest("button[data-release-name-key]");
+      if (releaseButton) {
+        try {
+          await callAccountRpc("release_cosplayer_ownership", {
+            p_name_key: releaseButton.dataset.releaseNameKey
+          });
+          await loadSharedCosplayerDirectory();
+          await refreshOwnershipPanel();
+          showAccountStatus("You released ownership. The shared entry and its data remain available.");
+        } catch (error) {
+          showAccountStatus(error instanceof Error ? error.message : "Ownership could not be released.", true);
+        }
+        return;
+      }
+
+      const deleteButton = event.target.closest("button[data-delete-name-key]");
+      if (!deleteButton) return;
+      const nameKey = deleteButton.dataset.deleteNameKey;
+      const displayName = sharedCosplayerNames.get(nameKey) || nameKey;
+      if (!window.confirm(`Permanently remove ${displayName}, its shared photo, Facebook link, and pending votes for everyone?`)) return;
+      let deleted = false;
+      try {
+        await callAccountRpc("delete_owned_cosplayer", { p_name_key: nameKey });
+        deleted = true;
+        sharedCosplayerNames.delete(nameKey);
+        sharedCosplayerOwners.delete(nameKey);
+        await cleanupQueuedPhotoAssets();
+        await loadSharedCosplayerDirectory();
+        await loadSharedPhotoLibrary();
+        await refreshOwnershipPanel();
+        render();
+        showAccountStatus(`${displayName} and its shared data were removed.`);
+      } catch (error) {
+        const detail = error instanceof Error ? error.message : "Please try again.";
+        showAccountStatus(deleted
+          ? `The entry was deleted, but photo cleanup may still be pending: ${detail}`
+          : `The community entry could not be deleted: ${detail}`, true);
+        if (deleted) await refreshOwnershipPanel();
+      }
+    });
+
+    notificationList.addEventListener("click", async (event) => {
+      const button = event.target.closest("button[data-notification-id]");
+      if (!button) return;
+      if (button.textContent === "Review") setAccountTab("ownership");
+      try {
+        await markNotificationsRead([button.dataset.notificationId]);
+      } catch (error) {
+        showAccountStatus(error instanceof Error ? error.message : "The notification could not be updated.", true);
+      }
+    });
+
+    markNotificationsReadButton.addEventListener("click", async () => {
+      try {
+        const ids = [...notificationList.querySelectorAll("button[data-notification-id]")]
+          .map((button) => button.dataset.notificationId);
+        await markNotificationsRead(ids);
+      } catch (error) {
+        showAccountStatus(error instanceof Error ? error.message : "Notifications could not be marked read.", true);
+      }
+    });
+
+    inboxContacts.addEventListener("click", async (event) => {
+      const button = event.target.closest("button[data-user-id]");
+      if (!button) return;
+      try {
+        const profile = await getPublicProfile(button.dataset.userId);
+        if (!profile) throw new Error("That profile is no longer available.");
+        await openConversation(profile);
+      } catch (error) {
+        showAccountStatus(error instanceof Error ? error.message : "The conversation could not be opened.", true);
+      }
+    });
+
+    messageForm.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      if (!currentUser || !currentConversationUser) {
+        showAccountStatus("Open a public profile or inbox conversation before sending a message.", true);
+        return;
+      }
+      const body = messageInput.value.trim();
+      if (!body) return;
+      try {
+        await callAccountRpc("send_cosplayer_message", {
+          p_recipient_id: currentConversationUser.user_id,
+          p_body: body
+        });
+        messageInput.value = "";
+        await Promise.all([loadConversation(), loadInboxContacts(), loadNotifications()]);
+      } catch (error) {
+        showAccountStatus(error instanceof Error ? error.message : "The message could not be sent.", true);
+      }
+    });
+
+    async function initializeAccount() {
+      updateAccountUi();
+      if (!sharedPhotosEnabled) {
+        showAccountStatus("Connect Supabase to enable accounts, ownership, profiles, and messaging.", true);
+        await Promise.all([loadSharedPhotoLibrary(), loadSharedCosplayerDirectory()]);
+        return;
+      }
+      if (currentUser) {
+        try {
+          await loadMyProfile();
+          if (!currentProfile) showAccountStatus("Save your profile details to finish account setup.");
+          await refreshAccountActivity();
+          scheduleAccountRefresh();
+        } catch (error) {
+          showAccountStatus(error instanceof Error ? error.message : "Account data could not be loaded.", true);
+        }
+      }
+      await loadSharedPhotoLibrary();
+      await loadSharedCosplayerDirectory();
+      if (currentUser) await refreshPhotoVoteState();
+      else schedulePhotoVoteRefresh(0);
+      scheduleSharedCosplayerDirectoryRefresh();
+    }
+
+    updateAccountUi();
 
     function save() {
       try {
@@ -1013,15 +1599,106 @@
       return `${hash}.jpg`;
     }
 
-    async function supabaseRequest(path, options) {
+    function loadStoredAuthSession() {
+      try {
+        const stored = localStorage.getItem(authSessionStorageKey);
+        if (!stored) return null;
+        const session = JSON.parse(stored);
+        if (typeof session.access_token !== "string"
+          || typeof session.refresh_token !== "string"
+          || !session.user
+          || typeof session.user.id !== "string") {
+          throw new Error("The saved account session was incomplete.");
+        }
+        return session;
+      } catch (error) {
+        localStorage.removeItem(authSessionStorageKey);
+        if (error instanceof Error) console.warn("The saved account session could not be restored.", error);
+        return null;
+      }
+    }
+
+    function persistAuthSession(session) {
+      authSession = session;
+      currentUser = session ? session.user : null;
+      if (session) localStorage.setItem(authSessionStorageKey, JSON.stringify(session));
+      else localStorage.removeItem(authSessionStorageKey);
+    }
+
+    async function supabaseAuthRequest(path, body, useSession = false) {
+      const response = await fetch(`${supabaseUrl}/auth/v1${path}`, {
+        method: "POST",
+        headers: {
+          apikey: supabaseAnonKey,
+          Authorization: `Bearer ${useSession && authSession ? authSession.access_token : supabaseAnonKey}`,
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify(body)
+      });
+      const text = await response.text();
+      let data;
+      try {
+        data = text ? JSON.parse(text) : {};
+      } catch {
+        data = { message: text };
+      }
+      if (!response.ok) {
+        throw new Error(data.msg || data.message || data.error_description || data.error || `Account service returned ${response.status}.`);
+      }
+      return data;
+    }
+
+    async function refreshAuthSession() {
+      if (!authSession || !authSession.refresh_token) throw new Error("Sign in again to continue.");
+      if (sessionRefreshPromise) return sessionRefreshPromise;
+      sessionRefreshPromise = (async () => {
+        const refreshed = await supabaseAuthRequest("/token?grant_type=refresh_token", {
+          refresh_token: authSession.refresh_token
+        });
+        if (!refreshed.access_token || !refreshed.refresh_token || !refreshed.user) {
+          throw new Error("The account session could not be refreshed. Sign in again.");
+        }
+        const session = {
+          access_token: refreshed.access_token,
+          refresh_token: refreshed.refresh_token,
+          expires_at: Math.floor(Date.now() / 1000) + Number(refreshed.expires_in || 3600),
+          user: refreshed.user
+        };
+        persistAuthSession(session);
+        return session;
+      })();
+      try {
+        return await sessionRefreshPromise;
+      } catch (error) {
+        persistAuthSession(null);
+        currentProfile = null;
+        currentConversationUser = null;
+        window.clearTimeout(accountRefreshTimer);
+        notificationCount.textContent = "";
+        inboxCount.textContent = "";
+        updateAccountUi();
+        throw error;
+      } finally {
+        sessionRefreshPromise = null;
+      }
+    }
+
+    async function supabaseRequest(path, options, retry = true) {
+      if (authSession && Number(authSession.expires_at || 0) <= Math.floor(Date.now() / 1000) + 60) {
+        await refreshAuthSession();
+      }
       const response = await fetch(`${supabaseUrl}${path}`, {
         ...options,
         headers: {
           apikey: supabaseAnonKey,
-          Authorization: `Bearer ${supabaseAnonKey}`,
+          Authorization: `Bearer ${authSession ? authSession.access_token : supabaseAnonKey}`,
           ...(options && options.headers ? options.headers : {})
         }
       });
+      if (response.status === 401 && retry && authSession) {
+        await refreshAuthSession();
+        return supabaseRequest(path, options, false);
+      }
       if (!response.ok) {
         const detail = await response.text();
         throw new Error(`Shared photo service returned ${response.status}${detail ? `: ${detail}` : ""}.`);
@@ -1045,6 +1722,7 @@
 
     async function registerSharedCosplayerNames(names) {
       if (!sharedPhotosEnabled) throw new Error("Connect Supabase to share names with other visitors.");
+      if (!currentUser) throw new Error("Sign in to add names to the community directory.");
 
       const uniqueNames = new Map();
       names.forEach((value) => {
@@ -1057,12 +1735,22 @@
 
       for (let offset = 0; offset < values.length; offset += 100) {
         const batch = values.slice(offset, offset + 100);
-        await supabaseRequest("/rest/v1/rpc/register_cosplayer_names", {
+        const response = await supabaseRequest("/rest/v1/rpc/register_cosplayer_names", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ p_display_names: batch })
         });
-        batch.forEach((name) => sharedCosplayerNames.set(normalizeName(name), name));
+        const rows = await response.json();
+        if (!Array.isArray(rows)) throw new Error("The shared name registration response was not a list.");
+        rows.forEach((row) => {
+          if (typeof row.name_key !== "string"
+            || typeof row.display_name !== "string"
+            || (row.owner_id !== null && typeof row.owner_id !== "string")) {
+            throw new Error("The shared name registration response contained invalid data.");
+          }
+          sharedCosplayerNames.set(row.name_key, row.display_name);
+          if (row.owner_id) sharedCosplayerOwners.set(row.name_key, row.owner_id);
+        });
       }
 
       sharedNameStatus.textContent = `Community name suggestions connected. ${sharedCosplayerNames.size} names available.`;
@@ -1079,48 +1767,59 @@
       sharedNameLoadInProgress = true;
       sharedNameStatus.textContent = "Loading names added by other visitors…";
       try {
-        const directory = new Map();
-        for (let offset = 0; ; offset += 1000) {
-          const response = await supabaseRequest(
-            "/rest/v1/cosplayer_name_directory?select=name_key,display_name&order=display_name.asc",
-            { method: "GET", headers: { Range: `${offset}-${offset + 999}` } }
-          );
-          const rows = await response.json();
-          if (!Array.isArray(rows)) throw new Error("The shared cosplayer directory response was not a list.");
+        async function readDirectory(includeOwners) {
+          const directory = new Map();
+          const owners = new Map();
+          for (let offset = 0; ; offset += 1000) {
+            const columns = includeOwners ? "name_key,display_name,owner_id" : "name_key,display_name";
+            const response = await supabaseRequest(
+              `/rest/v1/cosplayer_name_directory?select=${columns}&order=display_name.asc`,
+              { method: "GET", headers: { Range: `${offset}-${offset + 999}` } }
+            );
+            const rows = await response.json();
+            if (!Array.isArray(rows)) throw new Error("The shared cosplayer directory response was not a list.");
 
-          rows.forEach((row) => {
-            if (typeof row.display_name !== "string" || typeof row.name_key !== "string") {
-              throw new Error("The shared cosplayer directory contained an invalid name.");
-            }
-            const name = row.display_name.trim();
-            const nameKey = normalizeName(name);
-            if (!name || name.length > 80) {
-              throw new Error("The shared cosplayer directory contained an invalid name.");
-            }
-            directory.set(nameKey, name);
-          });
-          if (rows.length < 1000) break;
-        }
-
-        const locallyKnownNames = new Map(sharedCosplayerNames);
-        sharedCosplayerNames.clear();
-        directory.forEach((name, nameKey) => sharedCosplayerNames.set(nameKey, name));
-        locallyKnownNames.forEach((name, nameKey) => {
-          if (!sharedCosplayerNames.has(nameKey)) sharedCosplayerNames.set(nameKey, name);
-        });
-
-        const localNamesNotShared = cosplayers
-          .filter((person) => !sharedCosplayerNames.has(normalizeName(person.name)))
-          .map((person) => person.name);
-        if (localNamesNotShared.length) {
-          try {
-            await registerSharedCosplayerNames(localNamesNotShared);
-          } catch (error) {
-            sharedNameStatus.textContent = `Some local names couldn't be shared: ${error instanceof Error ? error.message : "check the Supabase setup."}`;
+            rows.forEach((row) => {
+              if (typeof row.display_name !== "string"
+                || typeof row.name_key !== "string"
+                || (includeOwners && row.owner_id !== null && typeof row.owner_id !== "string")) {
+                throw new Error("The shared cosplayer directory contained an invalid name.");
+              }
+              const name = row.display_name.trim();
+              const nameKey = normalizeName(name);
+              if (!name || name.length > 80) {
+                throw new Error("The shared cosplayer directory contained an invalid name.");
+              }
+              directory.set(nameKey, name);
+              if (includeOwners && row.owner_id) owners.set(row.name_key, row.owner_id);
+            });
+            if (rows.length < 1000) break;
           }
-        } else {
-          sharedNameStatus.textContent = `Community name suggestions connected. ${sharedCosplayerNames.size} names available.`;
+          return { directory, owners };
         }
+
+        let legacySchema = false;
+        let result;
+        try {
+          result = await readDirectory(true);
+        } catch (error) {
+          if (!(error instanceof Error) || !error.message.includes('"42703"') || !error.message.includes("owner_id")) {
+            throw error;
+          }
+          legacySchema = true;
+          result = await readDirectory(false);
+        }
+
+        sharedCosplayerNames.clear();
+        sharedCosplayerOwners.clear();
+        result.directory.forEach((name, nameKey) => sharedCosplayerNames.set(nameKey, name));
+        result.owners.forEach((ownerId, nameKey) => sharedCosplayerOwners.set(nameKey, ownerId));
+
+        sharedNameStatus.textContent = legacySchema
+          ? `Community names are available, but the account database needs the updated SQL setup.`
+          : currentUser
+            ? `Community name suggestions connected. ${sharedCosplayerNames.size} names available.`
+            : `Community suggestions are available. Sign in to add names you own.`;
         refreshExistingCosplayerSuggestions();
       } catch (error) {
         sharedNameStatus.textContent = `Community name suggestions unavailable: ${error instanceof Error ? error.message : "check the Supabase setup."}`;
@@ -1198,7 +1897,7 @@
         for (const person of cosplayers) {
           const nameKey = normalizeName(person.name);
           const localUrl = safeHttpUrl(person.facebookUrl || "");
-          if (localUrl && !sharedFacebookUrls.has(nameKey)) {
+          if (localUrl && !sharedFacebookUrls.has(nameKey) && sharedCosplayerOwners.get(nameKey) === currentUser?.id) {
             await saveSharedFacebookUrl(person.name, localUrl);
           }
         }
@@ -1241,13 +1940,654 @@
       return row;
     }
 
-    function getPhotoVoterId() {
-      let voterId = localStorage.getItem(photoVoterIdKey);
-      if (!voterId) {
-        voterId = crypto.randomUUID();
-        localStorage.setItem(photoVoterIdKey, voterId);
+    function showAccountStatus(message, isError = false) {
+      accountStatus.textContent = message;
+      accountStatus.classList.toggle("error", Boolean(isError));
+    }
+
+    async function callAccountRpc(name, payload) {
+      const response = await supabaseRequest(`/rest/v1/rpc/${name}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      });
+      if (response.status === 204) return null;
+      return response.json();
+    }
+
+    function profileAvatarUrl(path) {
+      if (typeof path !== "string" || !/^[0-9a-f-]+\.jpg$/.test(path)) return "";
+      return `${supabaseUrl}/storage/v1/object/public/cosplayer-avatars/${path}?v=${Date.now()}`;
+    }
+
+    function setAccountTab(tabName) {
+      document.querySelectorAll(".account-view").forEach((view) => {
+        view.hidden = view.id !== `account-view-${tabName}`;
+      });
+      accountTabs.querySelectorAll("[data-account-tab]").forEach((button) => {
+        button.setAttribute("aria-current", button.dataset.accountTab === tabName ? "page" : "false");
+      });
+      if (tabName === "notifications") {
+        loadNotifications().catch((error) =>
+          showAccountStatus(error instanceof Error ? error.message : "Notifications could not be loaded.", true)
+        );
       }
-      return voterId;
+      if (tabName === "inbox") {
+        loadInboxContacts().catch((error) =>
+          showAccountStatus(error instanceof Error ? error.message : "Your inbox could not be loaded.", true)
+        );
+      }
+      if (tabName === "ownership") {
+        refreshOwnershipPanel().catch((error) =>
+          showAccountStatus(error instanceof Error ? error.message : "Ownership data could not be loaded.", true)
+        );
+      }
+    }
+
+    function updateAccountUi() {
+      const signedIn = Boolean(currentUser);
+      accountState.textContent = signedIn
+        ? currentProfile ? `Signed in as @${currentProfile.username}` : "Signed in · finish your profile setup"
+        : "Not signed in";
+      authForms.hidden = signedIn;
+      profileEditor.hidden = !signedIn;
+      notificationsToggle.disabled = !signedIn;
+      inboxToggle.disabled = !signedIn;
+      if (signedIn && currentProfile) {
+        accountProfileForm.elements.username.value = currentProfile.username || "";
+        accountProfileForm.elements.displayName.value = currentProfile.display_name || "";
+        accountProfileForm.elements.bio.value = currentProfile.bio || "";
+        profileLabel.textContent = `Your public profile is @${currentProfile.username}.`;
+        const avatarUrl = profileAvatarUrl(currentProfile.avatar_path);
+        avatarPreview.hidden = !avatarUrl;
+        if (avatarUrl) avatarPreview.src = avatarUrl;
+        else avatarPreview.removeAttribute("src");
+      } else if (signedIn) {
+        avatarPreview.hidden = true;
+        avatarPreview.removeAttribute("src");
+        const metadata = currentUser.user_metadata || {};
+        const emailName = String(currentUser.email || "").split("@")[0];
+        const suggestedUsername = String(metadata.username || emailName || `user_${currentUser.id.slice(0, 8)}`)
+          .toLowerCase()
+          .replace(/[^a-z0-9_]/g, "")
+          .slice(0, 24);
+        accountProfileForm.elements.username.value = suggestedUsername.length >= 3
+          ? suggestedUsername
+          : `user_${currentUser.id.slice(0, 8)}`;
+        accountProfileForm.elements.displayName.value = metadata.display_name || emailName || "";
+        accountProfileForm.elements.bio.value = "";
+        profileLabel.textContent = "Finish setting up your public profile.";
+      } else {
+        avatarPreview.hidden = true;
+        avatarPreview.removeAttribute("src");
+      }
+      renderPhotoVotePanel();
+    }
+
+    function sessionFromAuthResponse(data) {
+      const session = data.session || data;
+      if (!session.access_token || !session.refresh_token || !session.user) return false;
+      persistAuthSession({
+        access_token: session.access_token,
+        refresh_token: session.refresh_token,
+        expires_at: Number(session.expires_at) || Math.floor(Date.now() / 1000) + Number(session.expires_in || 3600),
+        user: session.user
+      });
+      return true;
+    }
+
+    async function getPublicProfile(userId) {
+      if (!/^[0-9a-f-]{36}$/i.test(userId)) throw new Error("That profile identifier is invalid.");
+      if (publicProfileCache.has(userId)) return publicProfileCache.get(userId);
+      const response = await supabaseRequest(
+        `/rest/v1/cosplayer_profiles?select=user_id,username,display_name,bio,avatar_path&user_id=eq.${encodeURIComponent(userId)}&limit=1`,
+        { method: "GET" }
+      );
+      const rows = await response.json();
+      if (!Array.isArray(rows)) throw new Error("The profile service returned an invalid response.");
+      const profile = rows[0] || null;
+      if (profile) publicProfileCache.set(userId, profile);
+      return profile;
+    }
+
+    async function loadMyProfile() {
+      if (!currentUser) {
+        currentProfile = null;
+        updateAccountUi();
+        return null;
+      }
+      const profile = await getPublicProfile(currentUser.id);
+      currentProfile = profile;
+      updateAccountUi();
+      return profile;
+    }
+
+    async function uploadAccountAvatar(photoData) {
+      const response = await fetch(photoData);
+      if (!response.ok) throw new Error("The profile picture could not be prepared.");
+      const blob = await response.blob();
+      const path = `${currentUser.id}.jpg`;
+      await supabaseRequest(`/storage/v1/object/cosplayer-avatars/${path}`, {
+        method: "POST",
+        headers: { "Content-Type": "image/jpeg", "x-upsert": "true" },
+        body: blob
+      });
+      return path;
+    }
+
+    async function saveAccountProfile() {
+      if (!currentUser) throw new Error("Sign in to save your profile.");
+      const username = accountProfileForm.elements.username.value.trim().toLowerCase();
+      const displayName = accountProfileForm.elements.displayName.value.trim();
+      const bio = accountProfileForm.elements.bio.value.trim();
+      const avatarPath = pendingAvatarData
+        ? await uploadAccountAvatar(pendingAvatarData)
+        : currentProfile?.avatar_path || "";
+      await callAccountRpc("save_my_profile", {
+        p_username: username,
+        p_display_name: displayName,
+        p_bio: bio,
+        p_avatar_path: avatarPath
+      });
+      pendingAvatarData = "";
+      publicProfileCache.delete(currentUser.id);
+      currentProfile = await getPublicProfile(currentUser.id);
+      if (!currentProfile) throw new Error("The saved profile could not be loaded.");
+      publicProfileCache.set(currentUser.id, currentProfile);
+      updateAccountUi();
+      showAccountStatus("Your account profile was saved.");
+    }
+
+    async function completeSignIn(data) {
+      if (!sessionFromAuthResponse(data)) {
+        throw new Error("The account service did not return a sign-in session.");
+      }
+      accountPanel.hidden = false;
+      setAccountTab("account");
+      await loadMyProfile();
+      if (!currentProfile) await saveAccountProfile();
+      await loadSharedCosplayerDirectory();
+      await loadSharedPhotoLibrary();
+      await refreshAccountActivity();
+      await refreshPhotoVoteState();
+      scheduleAccountRefresh();
+    }
+
+    async function showPublicProfile(userId) {
+      accountPanel.hidden = false;
+      setAccountTab("profiles");
+      publicProfileCard.hidden = true;
+      const profile = await getPublicProfile(userId);
+      if (!profile) throw new Error("That profile could not be found.");
+
+      const response = await supabaseRequest(
+        `/rest/v1/cosplayer_name_directory?select=name_key,display_name,owner_id&owner_id=eq.${encodeURIComponent(userId)}&order=display_name.asc`,
+        { method: "GET" }
+      );
+      const entries = await response.json();
+      if (!Array.isArray(entries)) throw new Error("The profile's cosplayer list could not be loaded.");
+
+      publicProfileCard.replaceChildren();
+      const layout = document.createElement("div");
+      layout.className = "public-profile-layout";
+      const avatar = document.createElement("img");
+      avatar.className = "account-avatar";
+      const avatarUrl = profileAvatarUrl(profile.avatar_path);
+      if (avatarUrl) avatar.src = avatarUrl;
+      else avatar.hidden = true;
+      avatar.alt = `${profile.display_name}'s account profile picture`;
+      const copy = document.createElement("div");
+      copy.className = "public-profile-copy";
+      const heading = document.createElement("div");
+      heading.className = "public-profile-heading";
+      const name = document.createElement("div");
+      const displayName = document.createElement("h3");
+      displayName.textContent = profile.display_name;
+      const username = document.createElement("p");
+      username.textContent = `@${profile.username}`;
+      name.append(displayName, username);
+      heading.append(name);
+      copy.append(heading);
+      const bio = document.createElement("p");
+      bio.textContent = profile.bio || "No bio yet.";
+      copy.append(bio);
+
+      if (currentUser && currentUser.id !== profile.user_id) {
+        const messageButton = document.createElement("button");
+        messageButton.type = "button";
+        messageButton.textContent = "Message";
+        messageButton.addEventListener("click", () => openConversation(profile));
+        copy.append(messageButton);
+      }
+
+      const owned = document.createElement("div");
+      owned.className = "public-profile-cosplayers";
+      const ownedHeading = document.createElement("h4");
+      ownedHeading.textContent = `Community cosplayers (${entries.length})`;
+      const names = document.createElement("div");
+      names.className = "owned-cosplayer-list";
+      entries.forEach((entry) => {
+        const item = document.createElement("p");
+        item.className = "owned-cosplayer-item";
+        item.textContent = entry.display_name;
+        names.append(item);
+      });
+      owned.append(ownedHeading, names);
+      layout.append(avatar, copy, owned);
+      publicProfileCard.append(layout);
+      publicProfileCard.hidden = false;
+    }
+
+    async function searchPublicProfiles(query, resultContainer) {
+      const value = query.trim();
+      resultContainer.replaceChildren();
+      if (value.length < 2) throw new Error("Search with at least two characters.");
+      const results = await callAccountRpc("search_cosplayer_profiles", { p_query: value });
+      if (!Array.isArray(results)) throw new Error("The profile search returned an invalid response.");
+      if (!results.length) {
+        const empty = document.createElement("p");
+        empty.className = "account-empty";
+        empty.textContent = "No profiles matched that search.";
+        resultContainer.append(empty);
+        return;
+      }
+      results.forEach((profile) => {
+        publicProfileCache.set(profile.user_id, profile);
+        const item = document.createElement("div");
+        item.className = "profile-result";
+        const summary = document.createElement("span");
+        summary.textContent = `${profile.display_name} · @${profile.username}`;
+        const open = document.createElement("button");
+        open.type = "button";
+        open.textContent = "View profile";
+        open.addEventListener("click", async () => {
+          try {
+            await showPublicProfile(profile.user_id);
+          } catch (error) {
+            showAccountStatus(error instanceof Error ? error.message : "The profile could not be opened.", true);
+          }
+        });
+        item.append(summary, open);
+        resultContainer.append(item);
+      });
+    }
+
+    async function signOutAccount() {
+      if (authSession) await supabaseAuthRequest("/logout", {}, true);
+      persistAuthSession(null);
+      currentProfile = null;
+      currentConversationUser = null;
+      pendingAvatarData = "";
+      avatarFileInput.value = "";
+      publicProfileCache.clear();
+      updateAccountUi();
+      notificationCount.textContent = "";
+      inboxCount.textContent = "";
+      showAccountStatus("You are signed out. Your personal tierlist is still saved in this browser.");
+      await loadSharedCosplayerDirectory();
+      await loadSharedPhotoLibrary();
+      window.clearTimeout(accountRefreshTimer);
+    }
+
+    async function loadNotifications() {
+      if (!currentUser) {
+        notificationList.replaceChildren();
+        return;
+      }
+      const response = await supabaseRequest(
+        `/rest/v1/cosplayer_notifications?select=id,actor_id,notification_type,name_key,proposal_id,claim_request_id,message,created_at,read_at&recipient_id=eq.${encodeURIComponent(currentUser.id)}&order=created_at.desc&limit=50`,
+        { method: "GET" }
+      );
+      const notifications = await response.json();
+      if (!Array.isArray(notifications)) throw new Error("The notification service returned an invalid response.");
+      const unreadCount = notifications.filter((notification) => !notification.read_at).length;
+      notificationCount.textContent = unreadCount ? `(${unreadCount})` : "";
+      notificationList.replaceChildren();
+      if (!notifications.length) {
+        const empty = document.createElement("p");
+        empty.className = "account-empty";
+        empty.textContent = "You are all caught up.";
+        notificationList.append(empty);
+        return;
+      }
+      notifications.forEach((notification) => {
+        const item = document.createElement("article");
+        item.className = `notification-item${notification.read_at ? "" : " unread"}`;
+        const text = document.createElement("span");
+        text.textContent = notification.message;
+        const date = document.createElement("small");
+        date.textContent = new Date(notification.created_at).toLocaleString();
+        const copy = document.createElement("div");
+        copy.append(text, date);
+        item.append(copy);
+        if (!notification.read_at) {
+          const markRead = document.createElement("button");
+          markRead.type = "button";
+          markRead.dataset.notificationId = notification.id;
+          markRead.textContent = notification.notification_type === "claim_request"
+            ? "Review"
+            : "Mark read";
+          item.append(markRead);
+        }
+        notificationList.append(item);
+      });
+    }
+
+    async function markNotificationsRead(ids) {
+      if (!currentUser || !ids.length) return;
+      await callAccountRpc("mark_cosplayer_notifications_read", { p_notification_ids: ids });
+      await loadNotifications();
+    }
+
+    async function loadInboxContacts() {
+      if (!currentUser) {
+        inboxContacts.replaceChildren();
+        inboxCount.textContent = "";
+        return;
+      }
+      const params = new URLSearchParams({
+        select: "id,sender_id,recipient_id,body,created_at,read_at",
+        order: "created_at.desc",
+        limit: "200",
+        or: `(sender_id.eq.${currentUser.id},recipient_id.eq.${currentUser.id})`
+      });
+      const response = await supabaseRequest(`/rest/v1/cosplayer_direct_messages?${params.toString()}`, { method: "GET" });
+      const messages = await response.json();
+      if (!Array.isArray(messages)) throw new Error("The inbox service returned an invalid response.");
+      const conversations = new Map();
+      let unreadCount = 0;
+      messages.forEach((message) => {
+        const otherId = message.sender_id === currentUser.id ? message.recipient_id : message.sender_id;
+        if (!conversations.has(otherId)) conversations.set(otherId, message);
+        if (message.recipient_id === currentUser.id && !message.read_at) unreadCount += 1;
+      });
+      inboxCount.textContent = unreadCount ? `(${unreadCount})` : "";
+      inboxContacts.replaceChildren();
+      if (!conversations.size) {
+        const empty = document.createElement("p");
+        empty.className = "account-empty";
+        empty.textContent = "Your private inbox is empty. Open a public profile to start a conversation.";
+        inboxContacts.append(empty);
+        return;
+      }
+
+      for (const [userId, latest] of conversations) {
+        const profile = await getPublicProfile(userId);
+        if (!profile) continue;
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "inbox-contact";
+        button.dataset.userId = profile.user_id;
+        button.textContent = `${profile.display_name} · @${profile.username}`;
+        if (latest.recipient_id === currentUser.id && !latest.read_at) {
+          button.setAttribute("aria-label", `${profile.display_name}, unread message`);
+        }
+        inboxContacts.append(button);
+      }
+    }
+
+    async function loadConversation() {
+      if (!currentUser || !currentConversationUser) {
+        inboxMessages.replaceChildren();
+        return;
+      }
+      const userId = currentConversationUser.user_id;
+      const params = new URLSearchParams({
+        select: "id,sender_id,recipient_id,body,created_at,read_at",
+        order: "created_at.asc",
+        limit: "200",
+        or: `(and(sender_id.eq.${currentUser.id},recipient_id.eq.${userId}),and(sender_id.eq.${userId},recipient_id.eq.${currentUser.id}))`
+      });
+      const response = await supabaseRequest(`/rest/v1/cosplayer_direct_messages?${params.toString()}`, { method: "GET" });
+      const messages = await response.json();
+      if (!Array.isArray(messages)) throw new Error("The conversation service returned an invalid response.");
+      inboxMessages.replaceChildren();
+      messages.forEach((message) => {
+        const bubble = document.createElement("article");
+        bubble.className = `message-bubble${message.sender_id === currentUser.id ? " own" : ""}`;
+        const body = document.createElement("span");
+        body.textContent = message.body;
+        const timestamp = document.createElement("small");
+        timestamp.textContent = new Date(message.created_at).toLocaleString();
+        bubble.append(body, timestamp);
+        inboxMessages.append(bubble);
+      });
+      const unreadIds = messages
+        .filter((message) => message.recipient_id === currentUser.id && !message.read_at)
+        .map((message) => message.id);
+      if (unreadIds.length) {
+        await supabaseRequest(
+          `/rest/v1/cosplayer_direct_messages?id=in.(${unreadIds.join(",")})&recipient_id=eq.${encodeURIComponent(currentUser.id)}`,
+          {
+            method: "PATCH",
+            headers: { "Content-Type": "application/json", Prefer: "return=minimal" },
+            body: JSON.stringify({ read_at: new Date().toISOString() })
+          }
+        );
+        await loadInboxContacts();
+      }
+    }
+
+    async function openConversation(profile) {
+      if (!currentUser) {
+        accountPanel.hidden = false;
+        setAccountTab("account");
+        showAccountStatus("Sign in to message other cosplayer profiles.", true);
+        return;
+      }
+      if (!profile || profile.user_id === currentUser.id) return;
+      currentConversationUser = profile;
+      accountPanel.hidden = false;
+      setAccountTab("inbox");
+      conversationTitle.textContent = `Conversation with ${profile.display_name} (@${profile.username})`;
+      await loadConversation();
+    }
+
+    async function loadOwnedCosplayers() {
+      if (!currentUser) {
+        ownedCosplayerList.replaceChildren();
+        return;
+      }
+      const response = await supabaseRequest(
+        `/rest/v1/cosplayer_name_directory?select=name_key,display_name,owner_id&owner_id=eq.${encodeURIComponent(currentUser.id)}&order=display_name.asc`,
+        { method: "GET" }
+      );
+      const entries = await response.json();
+      if (!Array.isArray(entries)) throw new Error("Your community cosplayers could not be loaded.");
+      ownedCosplayerList.replaceChildren();
+      if (!entries.length) {
+        const empty = document.createElement("p");
+        empty.className = "account-empty";
+        empty.textContent = "You do not own any community entries yet. Add a new name or request ownership of a legacy entry.";
+        ownedCosplayerList.append(empty);
+        return;
+      }
+      entries.forEach((entry) => {
+        const item = document.createElement("div");
+        item.className = "community-owner-card";
+        const form = document.createElement("form");
+        form.className = "owned-cosplayer-rename";
+        form.dataset.nameKey = entry.name_key;
+        const input = document.createElement("input");
+        input.name = "displayName";
+        input.maxLength = 80;
+        input.value = entry.display_name;
+        input.required = true;
+        input.setAttribute("aria-label", `Community name for ${entry.display_name}`);
+        const rename = document.createElement("button");
+        rename.type = "submit";
+        rename.textContent = "Save name";
+        form.append(input, rename);
+        const actions = document.createElement("div");
+        actions.className = "rank-actions";
+        const release = document.createElement("button");
+        release.type = "button";
+        release.dataset.releaseNameKey = entry.name_key;
+        release.textContent = "Release ownership";
+        const remove = document.createElement("button");
+        remove.type = "button";
+        remove.dataset.deleteNameKey = entry.name_key;
+        remove.className = "remove-cosplayer";
+        remove.textContent = "Delete shared entry";
+        actions.append(release, remove);
+        item.append(form, actions);
+        ownedCosplayerList.append(item);
+      });
+    }
+
+    async function loadClaimRequests() {
+      if (!currentUser) {
+        claimList.replaceChildren();
+        return;
+      }
+      const response = await supabaseRequest(
+        "/rest/v1/cosplayer_claim_requests?select=id,name_key,requester_id,owner_id_at_request,status,created_at,resolved_at&order=created_at.desc&limit=100",
+        { method: "GET" }
+      );
+      const requests = await response.json();
+      if (!Array.isArray(requests)) throw new Error("Ownership requests could not be loaded.");
+      claimList.replaceChildren();
+      if (!requests.length) {
+        const empty = document.createElement("p");
+        empty.className = "account-empty";
+        empty.textContent = "No ownership requests.";
+        claimList.append(empty);
+        return;
+      }
+      for (const request of requests) {
+        const requester = await getPublicProfile(request.requester_id);
+        const item = document.createElement("div");
+        item.className = "claim-item";
+        const copy = document.createElement("span");
+        const name = sharedCosplayerNames.get(request.name_key) || request.name_key;
+        const requesterName = requester ? `@${requester.username}` : "A deleted account";
+        const requestState = request.status === "pending" ? "waiting for review" : request.status;
+        copy.textContent = `${name} · ${requesterName} · ${requestState}`;
+        item.append(copy);
+        const canReview = request.status === "pending"
+          && request.requester_id !== currentUser.id
+          && (request.owner_id_at_request === currentUser.id || request.owner_id_at_request === null);
+        if (canReview) {
+          const approve = document.createElement("button");
+          approve.type = "button";
+          approve.dataset.resolveClaim = request.id;
+          approve.dataset.approve = "true";
+          approve.textContent = "Approve";
+          const reject = document.createElement("button");
+          reject.type = "button";
+          reject.dataset.resolveClaim = request.id;
+          reject.dataset.approve = "false";
+          reject.textContent = "Decline";
+          item.append(approve, reject);
+        }
+        claimList.append(item);
+      }
+    }
+
+    async function refreshOwnershipPanel() {
+      if (!currentUser) {
+        ownedCosplayerList.replaceChildren();
+        claimList.replaceChildren();
+        return;
+      }
+      await Promise.all([loadOwnedCosplayers(), loadClaimRequests()]);
+    }
+
+    async function searchCommunityEntries(query) {
+      const value = query.trim().toLowerCase();
+      if (value.length < 2) throw new Error("Search with at least two characters.");
+      const results = [...sharedCosplayerNames.entries()]
+        .filter(([, name]) => name.toLowerCase().includes(value))
+        .slice(0, 20);
+      communityEntryResults.replaceChildren();
+      if (!results.length) {
+        const empty = document.createElement("p");
+        empty.className = "account-empty";
+        empty.textContent = "No community entries matched that search.";
+        communityEntryResults.append(empty);
+        return;
+      }
+      results.forEach(([nameKey, displayName]) => {
+        const ownerId = sharedCosplayerOwners.get(nameKey) || null;
+        const item = document.createElement("div");
+        item.className = "profile-result";
+        const label = document.createElement("span");
+        label.textContent = `${displayName} · ${ownerId ? "Owned" : "Unclaimed legacy entry"}`;
+        const actions = document.createElement("div");
+        if (ownerId && ownerId !== currentUser.id) {
+          const profileButton = document.createElement("button");
+          profileButton.type = "button";
+          profileButton.textContent = "View owner";
+          profileButton.addEventListener("click", async () => {
+            try {
+              await showPublicProfile(ownerId);
+            } catch (error) {
+              showAccountStatus(error instanceof Error ? error.message : "The owner profile could not be opened.", true);
+            }
+          });
+          actions.append(profileButton);
+        }
+        if (!ownerId) {
+          const claim = document.createElement("button");
+          claim.type = "button";
+          claim.dataset.requestClaim = nameKey;
+          claim.textContent = "Request ownership";
+          actions.append(claim);
+        } else if (ownerId !== currentUser.id) {
+          const transfer = document.createElement("button");
+          transfer.type = "button";
+          transfer.dataset.requestClaim = nameKey;
+          transfer.textContent = "Request transfer";
+          actions.append(transfer);
+        } else {
+          const mine = document.createElement("span");
+          mine.textContent = "You own this";
+          actions.append(mine);
+        }
+        item.append(label, actions);
+        communityEntryResults.append(item);
+      });
+    }
+
+    async function cleanupQueuedPhotoAssets() {
+      if (!currentUser) return;
+      const paths = await callAccountRpc("get_my_photo_cleanup_paths", {});
+      if (!Array.isArray(paths)) throw new Error("The photo cleanup queue returned an invalid response.");
+      for (const entry of paths) {
+        if (typeof entry.object_path !== "string") throw new Error("The photo cleanup queue contained an invalid path.");
+        try {
+          await supabaseRequest(`/storage/v1/object/${sharedPhotoBucket}/${encodeURIComponent(entry.object_path)}`, {
+            method: "DELETE"
+          });
+        } catch (error) {
+          if (!(error instanceof Error) || !error.message.includes("404")) throw error;
+        }
+      }
+      await callAccountRpc("complete_my_photo_cleanup", {});
+    }
+
+    async function refreshAccountActivity() {
+      if (!currentUser) return;
+      await Promise.all([
+        loadNotifications(),
+        loadInboxContacts(),
+        loadClaimRequests(),
+        loadOwnedCosplayers(),
+        cleanupQueuedPhotoAssets()
+      ]);
+    }
+
+    function scheduleAccountRefresh(delay = 30000) {
+      window.clearTimeout(accountRefreshTimer);
+      if (!currentUser) return;
+      accountRefreshTimer = window.setTimeout(async () => {
+        try {
+          await refreshAccountActivity();
+        } catch (error) {
+          showAccountStatus(`Account updates unavailable: ${error instanceof Error ? error.message : "Please try again."}`, true);
+        }
+        scheduleAccountRefresh();
+      }, delay);
     }
 
     function renderPhotoVotePanel() {
@@ -1301,18 +2641,20 @@
         if (hoursRemaining) remainingParts.push(`${hoursRemaining} ${hoursRemaining === 1 ? "hour" : "hours"}`);
         if (remainingMinutes || !hoursRemaining) remainingParts.push(`${remainingMinutes} ${remainingMinutes === 1 ? "minute" : "minutes"}`);
         card.title.textContent = `Photo face-off: ${proposal.displayName}`;
-        card.countdown.textContent = `Voting closes in ${remainingParts.join(" ")}. One vote per browser.`;
+        card.countdown.textContent = `Voting closes in ${remainingParts.join(" ")}. One vote per account.`;
         if (card.currentImage.src !== proposal.currentPhotoUrl) card.currentImage.src = proposal.currentPhotoUrl;
         if (card.proposedImage.src !== proposal.proposedPhotoUrl) card.proposedImage.src = proposal.proposedPhotoUrl;
         card.currentLabel.textContent = `Keep current · ${proposal.currentVotes}`;
         card.proposedLabel.textContent = `Use new photo · ${proposal.proposedVotes}`;
         card.currentButton.setAttribute("aria-label", `Keep current photo for ${proposal.displayName}, ${proposal.currentVotes} votes`);
         card.proposedButton.setAttribute("aria-label", `Use new photo for ${proposal.displayName}, ${proposal.proposedVotes} votes`);
-        card.currentButton.disabled = proposal.hasVoted || secondsRemaining === 0;
-        card.proposedButton.disabled = proposal.hasVoted || secondsRemaining === 0;
-        card.message.textContent = proposal.hasVoted
-          ? "Your vote is recorded."
-          : "The current photo stays if there is a tie or no votes.";
+        card.currentButton.disabled = proposal.hasVoted || secondsRemaining === 0 || !currentUser;
+        card.proposedButton.disabled = proposal.hasVoted || secondsRemaining === 0 || !currentUser;
+        card.message.textContent = !currentUser
+          ? "Sign in to cast one vote per account."
+          : proposal.hasVoted
+            ? "Your vote is recorded."
+            : "The current photo stays if there is a tie or no votes.";
       });
 
       for (const [proposalId, card] of photoVoteCardElements) {
@@ -1372,18 +2714,17 @@
       button.disabled = true;
       photoVoteError = "";
       try {
-        const voterId = getPhotoVoterId();
+        if (!currentUser) throw new Error("Sign in to vote on a shared photo.");
         const response = await supabaseRequest("/rest/v1/rpc/cast_cosplayer_photo_vote", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             p_proposal_id: proposal.id,
-            p_voter_id: voterId,
             p_choice: choice
           })
         });
         const recorded = await response.json();
-        if (recorded !== true) throw new Error("This browser has already voted in this comparison.");
+        if (recorded !== true) throw new Error("This account has already voted in this comparison.");
         proposal.hasVoted = true;
         renderPhotoVotePanel();
         schedulePhotoVoteRefresh(0);
@@ -1443,19 +2784,12 @@
           }
         }
 
-        const voterId = (() => {
-          try {
-            return getPhotoVoterId();
-          } catch {
-            return "00000000-0000-0000-0000-000000000000";
-          }
-        })();
         const activeRows = rows.filter((row) => Date.parse(row.expires_at) > Date.now());
         const activeProposals = await Promise.all(activeRows.map(async (row) => {
           const summaryResponse = await supabaseRequest("/rest/v1/rpc/get_cosplayer_photo_vote_summary", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ p_proposal_id: row.id, p_voter_id: voterId })
+            body: JSON.stringify({ p_proposal_id: row.id })
           });
           const summary = parseRpcRow(await summaryResponse.json());
           return {
@@ -1501,31 +2835,34 @@
 
     async function addSharedPhoto(name, photoData) {
       if (!sharedPhotosEnabled) return { status: "disabled" };
+      if (!currentUser) throw new Error("Sign in to update or propose a shared photo.");
       const nameKey = normalizeName(name);
       if (!nameKey) throw new Error("A cosplayer name is required for the shared photo.");
-
-      if (!sharedPhotos.has(nameKey)) {
-        const photoPath = await storagePathForName(name);
-        try {
-          await uploadSharedPhotoObject(photoData, photoPath);
-          await supabaseRequest("/rest/v1/cosplayer_photos", {
-            method: "POST",
-            headers: { "Content-Type": "application/json", Prefer: "return=minimal" },
-            body: JSON.stringify({ name_key: nameKey, display_name: name, photo_path: photoPath })
-          });
-          sharedPhotos.set(nameKey, publicPhotoUrl(photoPath));
-          sharedPhotoStatus.textContent = `Shared photo library connected. ${sharedPhotos.size} ${sharedPhotos.size === 1 ? "photo" : "photos"} available.`;
-          render();
-          return { status: "added" };
-        } catch (error) {
-          await loadSharedPhotoLibrary();
-          if (!sharedPhotos.has(nameKey)) throw error;
+      if (sharedCosplayerOwners.get(nameKey) !== currentUser.id) {
+        if (!sharedPhotos.has(nameKey)) {
+          throw new Error("Claim this community cosplayer before adding its first shared photo.");
         }
       }
 
       const basePath = await storagePathForName(name);
       const proposedPhotoPath = `${basePath.slice(0, -4)}-${crypto.randomUUID()}.jpg`;
       await uploadSharedPhotoObject(photoData, proposedPhotoPath);
+      if (sharedCosplayerOwners.get(nameKey) === currentUser.id) {
+        await supabaseRequest("/rest/v1/rpc/set_cosplayer_photo", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            p_name_key: nameKey,
+            p_display_name: name,
+            p_photo_path: proposedPhotoPath
+          })
+        });
+        sharedPhotos.set(nameKey, publicPhotoUrl(proposedPhotoPath));
+        await cleanupQueuedPhotoAssets();
+        render();
+        return { status: "updated" };
+      }
+
       const startResponse = await supabaseRequest("/rest/v1/rpc/start_cosplayer_photo_vote", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -1557,6 +2894,7 @@
     function sharedPhotoResultMessage(result) {
       if (result.status === "added") return " The photo is now in the shared library.";
       if (result.status === "vote_started") return " A 5-minute vote has started between the current photo and this replacement.";
+      if (result.status === "updated") return " Your photo was updated immediately because you own this cosplayer.";
       if (result.status === "vote_already_open") return " A shared photo vote is already open for this name; this replacement wasn't added to that vote.";
       return "";
     }
@@ -2958,11 +4296,9 @@
     }
 
     render();
-    loadSharedPhotoLibrary().then(() => {
-      lastSharedPhotoRefresh = Date.now();
-      schedulePhotoVoteRefresh(0);
+    initializeAccount().catch((error) => {
+      showAccountStatus(error instanceof Error ? error.message : "Account setup could not be completed.", true);
     });
-    loadSharedCosplayerDirectory().then(() => scheduleSharedCosplayerDirectoryRefresh());
 
     if ("serviceWorker" in navigator) {
       navigator.serviceWorker.register("./sw.js").catch(() => {});

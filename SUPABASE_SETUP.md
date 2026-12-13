@@ -1,16 +1,22 @@
-# Shared profile links and photo library setup
+# Supabase setup
 
-The tier list and rankings stay private to each visitor's browser. Supabase shares cosplayer name suggestions, Facebook profile URLs, and photos, matched by normalized cosplayer name.
+The tierlist and rankings stay private to each visitor's browser. Supabase stores community cosplayer names, shared photos and Facebook links, account profiles, ownership requests, notifications, and private messages.
 
-## 1. Create the Supabase project
+## 1. Run the database setup
 
-Create a project at [supabase.com](https://supabase.com/). In the Supabase dashboard, open **SQL Editor**, paste in `supabase-setup.sql`, and run it. If you already set up the photo library, run the updated script again to add voting, shared Facebook profile URLs, and community name suggestions, and to update new photo votes to last 5 minutes. Existing photo and vote data is preserved; already-open votes keep their original expiry.
+Create a Supabase project, open **SQL Editor**, and run the complete `supabase-setup.sql` script. It is safe to run again when this project receives schema updates.
 
-The script creates a public photo bucket and tables for shared profile URLs, anonymous photo uploads, voting, and the community name directory. Visitors can read shared names and Facebook URLs, but changes go through database functions rather than direct table writes. It does not allow visitors to directly update or delete existing shared photos.
+The script configures email/password account profiles, ownership and claim records, notifications, direct messages, photo voting, and the `cosplayer-photos` and `cosplayer-avatars` storage buckets. Account avatars are stored separately and never update a cosplayer's shared photo.
 
-## 2. Add the public project settings
+## 2. Configure email authentication
 
-In Supabase, open **Project Settings → API** and copy the Project URL and public API key (the `anon` key or newer `sb_publishable_` key). In `supabase-config.js`, set:
+In the Supabase dashboard, open **Authentication → Providers → Email** and enable email/password sign-in. Choose whether email confirmation is required.
+
+Under **Authentication → URL Configuration**, set the **Site URL** to the deployed website and add its URL to the allowed redirect URLs. This lets users confirm their email and return to the site.
+
+## 3. Configure the public client key
+
+In **Project Settings → API**, copy the Project URL and public API key (the `anon` key or newer `sb_publishable_` key). Set them in `supabase-config.js`:
 
 ```js
 window.COSPLAYER_SUPABASE_CONFIG = {
@@ -19,18 +25,33 @@ window.COSPLAYER_SUPABASE_CONFIG = {
 };
 ```
 
-Only use a public key here. Never put an `sb_secret_`/`service_role` key or database password in this file. The public key is visible to visitors; the SQL policies and voting functions control its access.
+Only use a public key here. Never put an `sb_secret_`/`service_role` key or database password in this file. The database policies and functions enforce account permissions.
 
-## 3. Publish the changes
+## 4. Create an account and enable the moderator
 
-The existing local cosplayer names are copied into the shared directory when each visitor loads the updated page. Newly added, imported, or renamed cosplayers are also registered, and the suggestion list refreshes periodically. Names in the shared directory are not removed when someone removes them from their private ranking. Older names saved only in another visitor's browser become available after that visitor loads the updated page. Names in shared photo and Facebook tables are backfilled when you run the SQL setup.
+Create your account on the website first. To allow it to review ownership claims for older, unowned community entries, run this once in the Supabase SQL Editor, replacing the email with the address used for that account:
 
-Existing local Facebook URLs are copied into the shared table when the page loads, if no shared URL exists yet for that name. After that, editing a profile URL updates the shared value, which takes precedence over older local copies on other devices.
+```sql
+insert into public.cosplayer_moderators (user_id)
+select id
+from auth.users
+where lower(email) = lower('YOUR-ACCOUNT-EMAIL')
+on conflict (user_id) do nothing;
+```
 
-Commit and push `index.html`, `supabase-config.js`, `supabase-setup.sql`, and the Pages workflow, then wait for GitHub Pages to redeploy.
+The query inserts no row if the email does not match an account. Do not make moderator access available to visitors.
 
-When someone adds a direct image URL or uploads a profile photo, the site resizes it and adds it to the shared library. A later visitor with the same cosplayer name will see that shared image automatically. Facebook profile-page URLs cannot be scraped for photos; use a direct image URL or upload the photo.
+## Ownership and shared changes
 
-If someone proposes a replacement, every open site gets a 5-minute vote between the current photo and the proposal. Each browser can vote once; clearing its browser data or switching devices can bypass that limit because visitors do not sign in. The proposal replaces the current photo only if it gets more votes. A tie or no votes keeps the current photo.
+- When signed in, a newly added community cosplayer is owned by that account. Its owner can rename or remove the shared entry, edit its Facebook URL, and change its shared photo without a vote. Names added while signed out remain local to that visitor.
+- Other signed-in users can request a transfer from an owner. The current owner reviews that request.
+- Older entries without an owner require moderator approval to claim. Releasing ownership returns an entry to the unowned state.
+- Removing an owned community entry deletes its shared name, Facebook link, photo records, proposals, votes, and related notifications. Any copy in another visitor's private ranking remains in that visitor's browser.
+- A non-owner's proposed photo change starts a five-minute vote. One vote is allowed per signed-in account; ties and no votes keep the current photo. The owner and proposer receive a notification when the vote starts or ends.
+- Account profile pictures are independent of cosplayer photos. Public profiles support profile search and in-site private messages.
 
-Uploads, profile URLs, and votes are anonymous and public. Anyone can update shared profile URLs or vote, so the system is intended for testing and can be abused. Review the tables and bucket in Supabase and remove unwanted images, URLs, or proposals manually. Each stored image is limited to 200 KB and JPEG.
+Community names and public profiles can be viewed by visitors. Use the account screens to manage claims, transfers, messages, and notifications. Supabase Auth remains the authority for account sign-in; do not share passwords or private project keys.
+
+## Publish
+
+Commit and push the website, `supabase-config.js`, `supabase-setup.sql`, and service-worker changes to the branch configured for GitHub Pages. Wait for the Pages deployment to finish, then open the deployed URL and test account signup, sign-in, profile saving, ownership, and shared photo behavior.
