@@ -1,0 +1,2972 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#16151b">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Tierlist">
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <title>Cosplayer Rankings</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #111015;
+      --panel: #1b1921;
+      --panel-raised: #24212c;
+      --line: #35313e;
+      --text: #f5f0f7;
+      --muted: #aaa3b3;
+      --accent: #d7a4ff;
+      --accent-strong: #b96aff;
+      --danger: #ff9aab;
+    }
+
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background:
+        radial-gradient(ellipse at 82% 0%, #38254866 0, transparent 38rem),
+        var(--bg);
+      color: var(--text);
+      font: 16px/1.5 ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    button, input, select, textarea { font: inherit; }
+
+    .shell {
+      width: min(100% - 32px, 1180px);
+      margin: 0 auto;
+      padding: 64px 0 80px;
+    }
+
+    .eyebrow {
+      margin: 0 0 10px;
+      color: var(--accent);
+      font-size: .75rem;
+      font-weight: 800;
+      letter-spacing: .16em;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(2.2rem, 7vw, 4rem);
+      letter-spacing: -.055em;
+      line-height: 1;
+    }
+
+    .intro {
+      max-width: 560px;
+      margin: 16px 0 32px;
+      color: var(--muted);
+    }
+
+    .add-panel, .list-panel {
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      background: color-mix(in srgb, var(--panel) 94%, transparent);
+      box-shadow: 0 18px 55px #00000020;
+    }
+
+    .add-panel { padding: 22px; }
+
+    .panel-heading {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+
+    h2 {
+      margin: 0;
+      font-size: 1.15rem;
+      letter-spacing: -.02em;
+    }
+
+    .panel-heading p, .helper {
+      margin: 0;
+      color: var(--muted);
+      font-size: .85rem;
+    }
+
+    .shared-name-status { margin-top: 5px; }
+
+    .add-form {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 120px auto;
+      align-items: end;
+      gap: 12px;
+    }
+
+    .place-indicator {
+      margin-left: 5px;
+      color: var(--accent);
+      font-size: .78rem;
+      font-weight: 750;
+      white-space: nowrap;
+    }
+
+    .name-input-wrap { position: relative; display: block; }
+
+    .existing-cosplayer-suggestions {
+      position: absolute;
+      top: calc(100% + 8px);
+      left: 0;
+      z-index: 20;
+      width: min(420px, 100%);
+      padding: 11px;
+      border: 1px solid #72558d;
+      border-radius: 17px;
+      background: linear-gradient(145deg, #292431, #1d1b23 78%);
+      box-shadow: 0 18px 48px #000b, 0 0 28px #b96aff1a;
+      transform-origin: 28px top;
+      animation: suggestion-bubble-enter .2s cubic-bezier(.2, .8, .2, 1) both;
+    }
+
+    .existing-cosplayer-suggestions::before {
+      position: absolute;
+      top: -8px;
+      left: 22px;
+      width: 14px;
+      height: 14px;
+      border-top: 1px solid #72558d;
+      border-left: 1px solid #72558d;
+      border-radius: 3px 0 0;
+      background: #292431;
+      content: "";
+      transform: rotate(45deg);
+    }
+
+    .existing-cosplayer-suggestion-heading {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 2px 6px 9px;
+      color: var(--muted);
+      font-size: .68rem;
+      font-weight: 800;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+    }
+
+    .existing-cosplayer-suggestion-heading span:last-child {
+      color: var(--accent);
+      letter-spacing: 0;
+      text-transform: none;
+    }
+
+    .existing-cosplayer-suggestion-results {
+      display: grid;
+      gap: 5px;
+      max-height: 230px;
+      overflow-y: auto;
+    }
+
+    .existing-cosplayer-suggestion {
+      display: grid;
+      grid-template-columns: 42px minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 11px;
+      width: 100%;
+      min-height: 60px;
+      padding: 7px 9px;
+      border: 1px solid transparent;
+      border-radius: 12px;
+      background: #ffffff06;
+      color: var(--text);
+      text-align: left;
+      font-size: .84rem;
+      animation: suggestion-option-enter .24s ease both;
+      animation-delay: calc(var(--suggestion-index, 0) * 28ms);
+    }
+
+    .existing-cosplayer-suggestion:hover,
+    .existing-cosplayer-suggestion:focus-visible {
+      border-color: #785a93;
+      background: #49365a;
+      color: #fff;
+    }
+
+    .existing-cosplayer-avatar {
+      display: grid;
+      width: 42px;
+      height: 42px;
+      place-items: center;
+      border: 1px solid #795c91;
+      border-radius: 50%;
+      background: #352b40;
+      color: #f1dfff;
+      object-fit: cover;
+      font-size: 1rem;
+      font-weight: 800;
+    }
+
+    .existing-cosplayer-copy { display: grid; min-width: 0; gap: 2px; }
+    .existing-cosplayer-copy span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .existing-cosplayer-copy small { color: var(--muted); font-size: .72rem; font-weight: 500; }
+
+    .existing-cosplayer-rank {
+      padding: 4px 8px;
+      border: 1px solid #69507f;
+      border-radius: 999px;
+      background: #b96aff18;
+      color: var(--accent);
+      font-size: .72rem;
+      font-weight: 800;
+    }
+
+    .existing-cosplayer-empty {
+      margin: 0;
+      padding: 8px 10px;
+      color: var(--muted);
+      font-size: .82rem;
+    }
+
+    @keyframes suggestion-bubble-enter {
+      from { opacity: 0; transform: translateY(-5px) scale(.96); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    @keyframes suggestion-option-enter {
+      from { opacity: 0; transform: translateX(-5px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .existing-cosplayer-suggestions,
+      .existing-cosplayer-suggestion { animation: none; }
+    }
+
+    label {
+      display: grid;
+      gap: 7px;
+      color: #d8d1df;
+      font-size: .82rem;
+      font-weight: 650;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      min-width: 0;
+      min-height: 44px;
+      padding: 0 12px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      outline: none;
+      background: #131218;
+      color: var(--text);
+    }
+
+    textarea { min-height: 82px; padding-top: 10px; resize: vertical; }
+
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--accent-strong);
+      box-shadow: 0 0 0 3px #b96aff2b;
+    }
+
+    button {
+      min-height: 42px;
+      padding: 0 16px;
+      border: 0;
+      border-radius: 10px;
+      background: var(--accent);
+      color: #21132b;
+      cursor: pointer;
+      font-weight: 800;
+      transition: background .15s ease, transform .15s ease;
+    }
+
+    button:hover { background: #e5c4ff; }
+    button:active { transform: translateY(1px); }
+    button:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+
+    .helper { margin-top: 12px; }
+    .status { min-height: 24px; margin: 12px 0 0; color: var(--accent); font-size: .88rem; }
+    .status.error { color: var(--danger); }
+
+    .photo-vote-panel {
+      position: fixed;
+      right: 16px;
+      bottom: 16px;
+      z-index: 20;
+      display: grid;
+      gap: 10px;
+      width: min(390px, calc(100vw - 32px));
+      max-height: min(78vh, 680px);
+      overflow-y: auto;
+    }
+
+    .photo-vote-card {
+      padding: 14px;
+      border: 1px solid #72528b;
+      border-radius: 16px;
+      background: #1b1921f2;
+      box-shadow: 0 16px 50px #0009;
+      backdrop-filter: blur(12px);
+    }
+
+    .photo-vote-card h2 { font-size: 1rem; }
+    .photo-vote-countdown, .photo-vote-counts { margin: 5px 0 0; color: var(--muted); font-size: .8rem; }
+
+    .photo-vote-options {
+      position: relative;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .photo-vote-options::before {
+      content: "VS";
+      position: absolute;
+      top: 35%;
+      left: 50%;
+      z-index: 1;
+      padding: 3px 7px;
+      transform: translateX(-50%);
+      border-radius: 999px;
+      background: var(--accent);
+      color: #21132b;
+      font-size: .68rem;
+      font-weight: 900;
+      pointer-events: none;
+    }
+
+    .photo-vote-choice {
+      display: grid;
+      gap: 6px;
+      min-width: 0;
+      padding: 8px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: var(--panel-raised);
+      color: var(--text);
+      text-align: left;
+      font-size: .8rem;
+    }
+
+    .photo-vote-choice:hover { background: #342941; }
+    .photo-vote-choice:disabled { cursor: default; opacity: .7; }
+
+    .photo-vote-choice img {
+      width: 100%;
+      aspect-ratio: 1.25;
+      border-radius: 8px;
+      object-fit: cover;
+    }
+
+    .photo-vote-error { margin: 8px 0 0; color: var(--danger); font-size: .8rem; }
+
+    .photo-vote-result {
+      justify-self: end;
+      position: relative;
+    }
+
+    .photo-vote-result summary {
+      padding: 8px 12px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: #1b1921f2;
+      box-shadow: 0 8px 28px #0008;
+      cursor: pointer;
+      font-size: .8rem;
+      font-weight: 750;
+      list-style: none;
+    }
+
+    .photo-vote-result summary::-webkit-details-marker { display: none; }
+
+    .photo-vote-result-content {
+      display: none;
+      position: absolute;
+      right: 0;
+      bottom: calc(100% + 8px);
+      width: min(320px, calc(100vw - 32px));
+      padding: 12px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: var(--panel);
+      box-shadow: 0 12px 36px #0009;
+      color: var(--text);
+      font-size: .85rem;
+    }
+
+    .photo-vote-result:hover .photo-vote-result-content,
+    .photo-vote-result:focus-within .photo-vote-result-content,
+    .photo-vote-result[open] .photo-vote-result-content { display: block; }
+
+    .photo-vote-result-content p { margin: 0; }
+    .photo-vote-result-content p + p { margin-top: 6px; color: var(--muted); }
+
+    .workspace-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.3fr) minmax(320px, .85fr);
+      align-items: start;
+      gap: 24px;
+      margin-top: 24px;
+    }
+
+    .list-panel { margin: 0; overflow: hidden; }
+
+    .facebook-import-panel {
+      padding: 22px;
+      border: 1px solid #59476a;
+      border-radius: 18px;
+      background: linear-gradient(145deg, #251d2d, #1b1921 65%);
+      box-shadow: 0 18px 55px #00000020;
+    }
+
+    .facebook-import-panel h2 { margin: 0; font-size: 1.35rem; }
+    .facebook-import-panel > p { color: var(--muted); font-size: .88rem; }
+    .facebook-import-panel .eyebrow { margin-bottom: 6px; }
+
+    .facebook-import-tip {
+      margin: 18px 0;
+      padding: 14px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: #13121880;
+    }
+
+    .facebook-import-tip p { margin: 0 0 12px; color: var(--muted); font-size: .82rem; }
+    .facebook-import-tip button { width: 100%; }
+    .facebook-import-tip a { display: inline-block; margin-top: 10px; color: var(--accent); font-size: .82rem; }
+    .facebook-import-tip .status { margin-top: 8px; }
+
+    .facebook-import-form { display: grid; gap: 13px; }
+    .facebook-import-form button { margin-top: 2px; }
+    .import-helper { margin: 0; color: var(--muted); font-size: .78rem; }
+
+    .list-heading {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 20px 22px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .count {
+      color: var(--muted);
+      font-size: .85rem;
+      white-space: nowrap;
+    }
+
+    .list-tools {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 12px;
+      padding: 16px 22px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .list-tools label { max-width: none; }
+
+    .share-actions {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(118px, 1fr));
+      gap: 8px;
+    }
+
+    .share-actions button { min-width: 0; }
+
+    .share-actions button, .rank-actions button { min-height: 38px; padding: 0 12px; font-size: .82rem; }
+
+    .import-warning {
+      margin: 0;
+      padding: 0 22px 10px;
+      color: var(--muted);
+      font-size: .78rem;
+    }
+
+    .paste-import-panel {
+      display: grid;
+      gap: 10px;
+      padding: 14px 22px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .shared-library-status {
+      margin: 12px 0 0;
+      color: var(--muted);
+      font-size: .82rem;
+    }
+
+    .paste-import-panel label {
+      color: #d8d1df;
+      font-size: .82rem;
+      font-weight: 650;
+    }
+
+    .paste-import-panel textarea {
+      width: 100%;
+      min-height: 120px;
+      padding: 10px 12px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: #131218;
+      color: var(--text);
+      resize: vertical;
+    }
+
+    .paste-import-panel textarea:focus {
+      border-color: var(--accent-strong);
+      box-shadow: 0 0 0 3px #b96aff2b;
+    }
+
+    .paste-import-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .paste-import-actions .btn-ghost {
+      background: transparent;
+      border: 1px solid var(--line);
+      color: var(--muted);
+    }
+
+    .paste-import-actions .btn-ghost:hover {
+      background: #2e2a37;
+      color: var(--text);
+    }
+
+    .search-note {
+      margin: 0;
+      padding: 8px 22px 0;
+      color: var(--muted);
+      font-size: .78rem;
+    }
+
+    .rank-list { margin: 0; padding: 0; list-style: none; }
+
+    .rank-item {
+      display: grid;
+      grid-template-columns: 52px minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 14px;
+      min-height: 82px;
+      padding: 14px 22px;
+      border-bottom: 1px solid #302d37;
+    }
+
+    .rank-item:last-child { border-bottom: 0; }
+
+    .rank-number {
+      display: grid;
+      width: 42px;
+      height: 42px;
+      place-items: center;
+      border: 1px solid #59476a;
+      border-radius: 13px;
+      background: #30243a;
+      color: var(--accent);
+      font-weight: 850;
+    }
+
+    .person-name {
+      overflow-wrap: anywhere;
+      font-weight: 720;
+    }
+
+    .person-heading {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      max-width: 100%;
+    }
+
+    .person-avatar {
+      width: 44px;
+      height: 44px;
+      flex: 0 0 44px;
+      border: 1px solid #59476a;
+      border-radius: 50%;
+      background: var(--panel-raised);
+      object-fit: cover;
+    }
+
+    .profile-note {
+      display: block;
+      margin-top: 3px;
+      color: var(--muted);
+      font-size: .83rem;
+      overflow-wrap: anywhere;
+    }
+
+    .rank-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .rank-actions label { display: flex; align-items: center; gap: 8px; }
+    .rank-actions select { width: 76px; height: 38px; padding: 0 8px; }
+    .rank-actions button { min-height: 38px; padding: 0 12px; font-size: .82rem; }
+
+    .rank-actions .remove-cosplayer {
+      border: 1px solid #6f3945;
+      background: transparent;
+      color: var(--danger);
+    }
+
+    .rank-actions .remove-cosplayer:hover { background: #492631; color: #ffd1d8; }
+
+    .edit-name-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 26px;
+      height: 26px;
+      margin-left: 7px;
+      padding: 0;
+      border: 1px solid transparent;
+      border-radius: 7px;
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+      font-size: .9rem;
+      min-height: 0;
+      vertical-align: middle;
+      transition: background .12s, color .12s, border-color .12s;
+    }
+
+    .edit-name-btn:hover {
+      background: #2e2a37;
+      border-color: var(--line);
+      color: var(--accent);
+    }
+
+    .profile-link, .facebook-search {
+      color: var(--accent);
+      font-size: .8rem;
+      font-weight: 700;
+      text-decoration: none;
+    }
+
+    .profile-link:hover, .facebook-search:hover { text-decoration: underline; }
+
+    .rank-actions .facebook-search {
+      min-height: 0;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      color: var(--accent);
+    }
+
+    .rank-actions .facebook-search:hover {
+      background: transparent;
+      color: #e5c4ff;
+    }
+
+    .profile-details {
+      grid-column: 1 / -1;
+      padding: 10px 0 2px;
+      border-top: 1px solid #302d37;
+    }
+
+    .profile-details summary {
+      width: fit-content;
+      color: var(--accent);
+      cursor: pointer;
+      font-size: .82rem;
+      font-weight: 700;
+    }
+
+    .profile-form {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      align-items: end;
+      gap: 12px;
+      padding-top: 14px;
+    }
+
+    .profile-form .notes-field { grid-column: 1 / -1; }
+    .profile-form button { width: fit-content; }
+
+    .photo-controls {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .photo-controls img {
+      width: 68px;
+      height: 68px;
+      flex: 0 0 68px;
+      border: 1px solid var(--line);
+      border-radius: 50%;
+      object-fit: cover;
+    }
+
+    .photo-field {
+      display: grid;
+      gap: 7px;
+      color: #d8d1df;
+      font-size: .82rem;
+      font-weight: 650;
+    }
+
+    .photo-crop-editor {
+      display: grid;
+      grid-template-columns: 180px minmax(0, 1fr);
+      align-items: center;
+      gap: 12px;
+      grid-column: 1 / -1;
+      padding: 12px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: var(--panel-raised);
+    }
+
+    .photo-crop-canvas {
+      display: block;
+      width: min(100%, 180px);
+      aspect-ratio: 1;
+      border: 1px solid #59476a;
+      border-radius: 10px;
+      background: #111015;
+      cursor: grab;
+      touch-action: none;
+    }
+
+    .photo-crop-canvas.is-dragging { cursor: grabbing; }
+
+    .photo-crop-controls {
+      display: grid;
+      gap: 9px;
+      color: var(--muted);
+      font-size: .78rem;
+    }
+
+    .photo-crop-controls input { min-height: 28px; padding: 0; }
+    .photo-crop-controls button { width: fit-content; min-height: 34px; }
+    .photo-crop-controls p { margin: 0; }
+
+    .photo-controls button {
+      min-height: 36px;
+      padding: 0 10px;
+      border: 1px solid var(--line);
+      background: transparent;
+      color: var(--muted);
+      font-size: .8rem;
+    }
+
+    .empty-state {
+      padding: 42px 24px;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    .save-note {
+      margin: 0;
+      padding: 13px 22px;
+      border-top: 1px solid var(--line);
+      color: var(--muted);
+      font-size: .82rem;
+    }
+
+    @media (max-width: 600px) {
+      .shell { padding-top: 42px; }
+      .add-form { grid-template-columns: minmax(0, 1fr) 96px; }
+      .add-form button { grid-column: 1 / -1; }
+      .panel-heading { display: block; }
+      .panel-heading p { margin-top: 4px; }
+      .list-tools { grid-template-columns: 1fr; padding: 14px; }
+      .list-tools label { max-width: none; }
+      .share-actions button { flex: 1; }
+      .import-warning { padding: 0 14px 10px; }
+      .search-note { padding: 8px 14px 0; }
+      .rank-item { grid-template-columns: 42px minmax(0, 1fr); gap: 10px; padding: 14px; }
+      .rank-actions { grid-column: 2; }
+      .list-heading { padding: 18px 14px; }
+      .profile-form { grid-template-columns: 1fr; }
+      .profile-form .notes-field { grid-column: auto; }
+      .photo-crop-editor { grid-template-columns: minmax(0, 1fr); }
+      .photo-vote-panel { right: 10px; bottom: 10px; width: min(390px, calc(100vw - 20px)); }
+    }
+
+    @media (max-width: 900px) {
+      .workspace-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <p class="eyebrow">Your personal ranking</p>
+    <h1>Cosplayer<br>Tierlist</h1>
+    <p class="intro">Add your favorite cosplayers and put them exactly where they belong. Change a rank any time — everyone below will shift into place.</p>
+
+    <section class="add-panel" aria-labelledby="add-heading">
+      <div class="panel-heading">
+        <h2 id="add-heading">Add a cosplayer</h2>
+        <p>Pick a name and their place in the list.</p>
+      </div>
+      <form class="add-form" id="add-form">
+        <label for="name-input">Cosplayer name
+          <span class="name-input-wrap">
+            <input id="name-input" name="name" type="text" maxlength="80" placeholder="e.g. Your favorite creator" autocomplete="off" aria-autocomplete="list" aria-controls="existing-cosplayer-suggestion-results" aria-expanded="false" required>
+            <div class="existing-cosplayer-suggestions" id="existing-cosplayer-suggestions" hidden>
+              <div class="existing-cosplayer-suggestion-heading" aria-hidden="true">
+                <span>Previously added</span>
+                <span id="existing-cosplayer-suggestion-count"></span>
+              </div>
+              <div class="existing-cosplayer-suggestion-results" id="existing-cosplayer-suggestion-results" role="listbox" aria-label="Previously added cosplayers"></div>
+            </div>
+          </span>
+        </label>
+        <label for="place-input">Place <span class="place-indicator" id="place-indicator" aria-live="polite">1 (1)</span>
+          <input id="place-input" name="place" type="number" min="1" value="1" required>
+        </label>
+        <button type="submit">Add to list</button>
+      </form>
+      <p class="helper" id="place-helper">Choose a place from #1 through the next open spot.</p>
+      <p class="helper shared-name-status" id="shared-name-status" role="status" aria-live="polite">Community cosplayer names are loading…</p>
+      <p class="status" id="status" role="status" aria-live="polite"></p>
+    </section>
+
+    <div class="workspace-grid">
+    <section class="list-panel" aria-labelledby="list-heading">
+      <div class="list-heading">
+        <h2 id="list-heading">The rankings</h2>
+        <span class="count" id="count">0 cosplayers</span>
+      </div>
+      <div class="list-tools">
+        <label for="list-search">Search your list
+          <input id="list-search" type="search" placeholder="Find a name or note">
+        </label>
+        <div class="share-actions" aria-label="Share rankings">
+          <button id="copy-list" type="button">Copy list</button>
+          <button id="download-list" type="button">Download .txt</button>
+          <button id="download-image" type="button">Download PNG</button>
+          <button id="download-json" type="button">Backup JSON</button>
+          <button id="import-list" type="button">Import file</button>
+          <button id="import-paste-toggle" type="button">Paste text</button>
+          <input id="import-file" type="file" accept=".txt,.json,text/plain,application/json" hidden>
+        </div>
+      </div>
+      <div class="paste-import-panel" id="paste-import-panel" hidden>
+        <label for="paste-import-input">Paste your list — one name per line, or JSON</label>
+        <textarea id="paste-import-input" rows="6" placeholder="1. Gyoza&#10;2. Evil Overlord Gabo&#10;…"></textarea>
+        <div class="paste-import-actions">
+          <button id="paste-import-confirm" type="button">Import</button>
+          <button id="paste-import-cancel" type="button" class="btn-ghost">Cancel</button>
+        </div>
+        <p class="status" id="paste-import-status" role="status" aria-live="polite"></p>
+      </div>
+      <p class="import-warning">Import a .txt ranking or .json backup. Existing profiles and ranks stay unchanged; new names are added at the bottom.</p>
+      <p class="search-note">Use the importer beside the rankings to search Facebook and add a profile.</p>
+      <p class="search-note" id="search-summary" aria-live="polite"></p>
+      <ol class="rank-list" id="rank-list"></ol>
+      <p class="save-note">Changes save automatically in this browser.</p>
+    </section>
+    <aside class="facebook-import-panel" aria-labelledby="facebook-import-heading">
+      <p class="eyebrow">Facebook</p>
+      <h2 id="facebook-import-heading">Import a profile</h2>
+      <p>Facebook profile URLs and photos are shared across visitors; your rankings remain private to your browser.</p>
+      <p class="shared-library-status" id="shared-photo-status" role="status" aria-live="polite">Shared photo library is loading…</p>
+      <p class="shared-library-status" id="shared-facebook-status" role="status" aria-live="polite">Shared Facebook links are loading…</p>
+      <div class="facebook-import-tip">
+        <p>Facebook profiles can't be previewed inside this page. Search opens Facebook in a small separate window; copy the profile URL and paste it below.</p>
+        <button id="search-facebook" type="button">Search Facebook</button>
+        <a class="profile-link" id="existing-facebook-profile" target="_blank" rel="noopener noreferrer" hidden>Open saved Facebook profile</a>
+        <a id="facebook-search-fallback" target="_blank" rel="noopener noreferrer" hidden>Open Facebook search in a new tab</a>
+        <p class="status" id="facebook-search-status" role="status" aria-live="polite"></p>
+      </div>
+      <form class="facebook-import-form" id="facebook-import-form">
+        <label for="import-name">Cosplayer name
+          <input id="import-name" name="name" type="text" maxlength="80" placeholder="Name shown on their profile" required>
+        </label>
+        <label for="import-place">Place in your tierlist
+          <input id="import-place" name="place" type="number" min="1" value="1" required>
+        </label>
+        <label for="import-facebook-url">Facebook profile URL
+          <input id="import-facebook-url" name="facebookUrl" type="url" placeholder="https://www.facebook.com/..." required>
+        </label>
+        <label for="import-photo-url">Direct photo image URL (optional)
+          <input id="import-photo-url" name="photoUrl" type="url" placeholder="https://image-host.com/photo.jpg">
+        </label>
+        <p class="import-helper">Use a direct image link, not the Facebook profile page. The image host must allow access from this site.</p>
+        <p class="import-helper" id="import-place-helper">Adding someone already listed moves them to this place.</p>
+        <button type="submit">Import profile</button>
+        <p class="status" id="facebook-import-status" role="status" aria-live="polite"></p>
+      </form>
+    </aside>
+    </div>
+  </main>
+  <section id="photo-vote-panel" class="photo-vote-panel" aria-label="Community photo voting" aria-live="polite" hidden></section>
+
+  <script src="./supabase-config.js"></script>
+  <script>
+    const STORAGE_KEY = "cosplayer-tierlist-v1";
+    const list = document.querySelector("#rank-list");
+    const form = document.querySelector("#add-form");
+    const nameInput = document.querySelector("#name-input");
+    const placeInput = document.querySelector("#place-input");
+    const placeIndicator = document.querySelector("#place-indicator");
+    const placeHelper = document.querySelector("#place-helper");
+    const existingCosplayerSuggestions = document.querySelector("#existing-cosplayer-suggestions");
+    const existingCosplayerSuggestionCount = document.querySelector("#existing-cosplayer-suggestion-count");
+    const existingCosplayerSuggestionResults = document.querySelector("#existing-cosplayer-suggestion-results");
+    const count = document.querySelector("#count");
+    const searchInput = document.querySelector("#list-search");
+    const searchSummary = document.querySelector("#search-summary");
+    const copyListButton = document.querySelector("#copy-list");
+    const downloadListButton = document.querySelector("#download-list");
+    const downloadImageButton = document.querySelector("#download-image");
+    const downloadJsonButton = document.querySelector("#download-json");
+    const importButton = document.querySelector("#import-list");
+    const importFileInput = document.querySelector("#import-file");
+    const pasteToggleButton = document.querySelector("#import-paste-toggle");
+    const pasteImportPanel = document.querySelector("#paste-import-panel");
+    const pasteImportInput = document.querySelector("#paste-import-input");
+    const pasteImportConfirm = document.querySelector("#paste-import-confirm");
+    const pasteImportCancel = document.querySelector("#paste-import-cancel");
+    const pasteImportStatus = document.querySelector("#paste-import-status");
+    const facebookSearchFallback = document.querySelector("#facebook-search-fallback");
+    const facebookSearchButton = document.querySelector("#search-facebook");
+    const existingFacebookProfile = document.querySelector("#existing-facebook-profile");
+    const facebookSearchStatus = document.querySelector("#facebook-search-status");
+    const facebookImportForm = document.querySelector("#facebook-import-form");
+    const importNameInput = document.querySelector("#import-name");
+    const importPlaceInput = document.querySelector("#import-place");
+    const importPlaceHelper = document.querySelector("#import-place-helper");
+    const importFacebookUrlInput = document.querySelector("#import-facebook-url");
+    const importPhotoUrlInput = document.querySelector("#import-photo-url");
+    const importStatus = document.querySelector("#facebook-import-status");
+    const status = document.querySelector("#status");
+    const sharedNameStatus = document.querySelector("#shared-name-status");
+    const sharedPhotoStatus = document.querySelector("#shared-photo-status");
+    const sharedFacebookStatus = document.querySelector("#shared-facebook-status");
+    const photoVotePanel = document.querySelector("#photo-vote-panel");
+    const sharedPhotos = new Map();
+    const sharedFacebookUrls = new Map();
+    const sharedCosplayerNames = new Map();
+    const photoCropStates = new WeakMap();
+    const photoVoteProposals = new Map();
+    const photoVoteCardElements = new Map();
+    const photoVoteResults = [];
+    const sharedPhotoBucket = "cosplayer-photos";
+    const photoVoterIdKey = "cosplayer-photo-voter-v1";
+    const supabaseConfig = window.COSPLAYER_SUPABASE_CONFIG || {};
+    const supabaseUrl = typeof supabaseConfig.url === "string" ? supabaseConfig.url.replace(/\/+$/, "") : "";
+    const supabaseAnonKey = typeof supabaseConfig.anonKey === "string" ? supabaseConfig.anonKey : "";
+    const sharedPhotosEnabled = Boolean(supabaseUrl && supabaseAnonKey);
+    let cosplayers = [];
+    let photoVoteRefreshTimer = 0;
+    let photoVoteRefreshInProgress = false;
+    let photoVoteError = "";
+    let photoVoteErrorElement = null;
+    let photoVoteResultElement = null;
+    let lastSharedPhotoRefresh = 0;
+    let sharedFacebookLoadInProgress = false;
+    let sharedNameLoadInProgress = false;
+    let sharedNameRefreshTimer = 0;
+
+    photoVotePanel.addEventListener("click", (event) => {
+      const target = event.target instanceof Element ? event.target.closest("button[data-proposal-id]") : null;
+      if (!target) return;
+      const proposal = photoVoteProposals.get(target.dataset.proposalId);
+      if (proposal) castPhotoVote(proposal, target.dataset.voteChoice, target);
+    });
+
+    function showStatus(message, isError) {
+      status.textContent = message;
+      status.classList.toggle("error", Boolean(isError));
+    }
+
+    function showImportStatus(message, isError) {
+      importStatus.textContent = message;
+      importStatus.classList.toggle("error", Boolean(isError));
+      showStatus(message, isError);
+    }
+
+    function save() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(cosplayers));
+        return true;
+      } catch {
+        showStatus("Your browser couldn't save this list. It will remain until you close or reload this page.", true);
+        return false;
+      }
+    }
+
+    function normalizeName(name) {
+      return name.trim().toLowerCase();
+    }
+
+    async function storagePathForName(name) {
+      if (!crypto.subtle) throw new Error("Shared photo uploads require HTTPS.");
+      const nameBytes = new TextEncoder().encode(normalizeName(name));
+      const digest = await crypto.subtle.digest("SHA-256", nameBytes);
+      const hash = [...new Uint8Array(digest)]
+        .map((byte) => byte.toString(16).padStart(2, "0"))
+        .join("");
+      return `${hash}.jpg`;
+    }
+
+    async function supabaseRequest(path, options) {
+      const response = await fetch(`${supabaseUrl}${path}`, {
+        ...options,
+        headers: {
+          apikey: supabaseAnonKey,
+          Authorization: `Bearer ${supabaseAnonKey}`,
+          ...(options && options.headers ? options.headers : {})
+        }
+      });
+      if (!response.ok) {
+        const detail = await response.text();
+        throw new Error(`Shared photo service returned ${response.status}${detail ? `: ${detail}` : ""}.`);
+      }
+      return response;
+    }
+
+    function publicPhotoUrl(path) {
+      if (typeof path !== "string" || !/^[0-9a-f-]+\.jpg$/.test(path)) {
+        throw new Error("The shared photo library returned an invalid image path.");
+      }
+      return `${supabaseUrl}/storage/v1/object/public/${sharedPhotoBucket}/${path}`;
+    }
+
+    function sharedValuesChangedForList(previous, next) {
+      return cosplayers.some((person) => {
+        const nameKey = normalizeName(person.name);
+        return previous.has(nameKey) !== next.has(nameKey) || previous.get(nameKey) !== next.get(nameKey);
+      });
+    }
+
+    async function registerSharedCosplayerNames(names) {
+      if (!sharedPhotosEnabled) throw new Error("Connect Supabase to share names with other visitors.");
+
+      const uniqueNames = new Map();
+      names.forEach((value) => {
+        const name = typeof value === "string" ? value.trim() : "";
+        if (!name || name.length > 80) throw new Error("Cosplayer names must be between 1 and 80 characters.");
+        uniqueNames.set(normalizeName(name), name);
+      });
+      const values = [...uniqueNames.values()];
+      if (!values.length) return;
+
+      for (let offset = 0; offset < values.length; offset += 100) {
+        const batch = values.slice(offset, offset + 100);
+        await supabaseRequest("/rest/v1/rpc/register_cosplayer_names", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ p_display_names: batch })
+        });
+        batch.forEach((name) => sharedCosplayerNames.set(normalizeName(name), name));
+      }
+
+      sharedNameStatus.textContent = `Community name suggestions connected. ${sharedCosplayerNames.size} names available.`;
+      refreshExistingCosplayerSuggestions();
+    }
+
+    async function loadSharedCosplayerDirectory() {
+      if (!sharedPhotosEnabled) {
+        sharedNameStatus.textContent = "Community name suggestions need Supabase to be connected.";
+        return;
+      }
+      if (sharedNameLoadInProgress) return;
+
+      sharedNameLoadInProgress = true;
+      sharedNameStatus.textContent = "Loading names added by other visitors…";
+      try {
+        const directory = new Map();
+        for (let offset = 0; ; offset += 1000) {
+          const response = await supabaseRequest(
+            "/rest/v1/cosplayer_name_directory?select=name_key,display_name&order=display_name.asc",
+            { method: "GET", headers: { Range: `${offset}-${offset + 999}` } }
+          );
+          const rows = await response.json();
+          if (!Array.isArray(rows)) throw new Error("The shared cosplayer directory response was not a list.");
+
+          rows.forEach((row) => {
+            if (typeof row.display_name !== "string" || typeof row.name_key !== "string") {
+              throw new Error("The shared cosplayer directory contained an invalid name.");
+            }
+            const name = row.display_name.trim();
+            const nameKey = normalizeName(name);
+            if (!name || name.length > 80) {
+              throw new Error("The shared cosplayer directory contained an invalid name.");
+            }
+            directory.set(nameKey, name);
+          });
+          if (rows.length < 1000) break;
+        }
+
+        const locallyKnownNames = new Map(sharedCosplayerNames);
+        sharedCosplayerNames.clear();
+        directory.forEach((name, nameKey) => sharedCosplayerNames.set(nameKey, name));
+        locallyKnownNames.forEach((name, nameKey) => {
+          if (!sharedCosplayerNames.has(nameKey)) sharedCosplayerNames.set(nameKey, name);
+        });
+
+        const localNamesNotShared = cosplayers
+          .filter((person) => !sharedCosplayerNames.has(normalizeName(person.name)))
+          .map((person) => person.name);
+        if (localNamesNotShared.length) {
+          try {
+            await registerSharedCosplayerNames(localNamesNotShared);
+          } catch (error) {
+            sharedNameStatus.textContent = `Some local names couldn't be shared: ${error instanceof Error ? error.message : "check the Supabase setup."}`;
+          }
+        } else {
+          sharedNameStatus.textContent = `Community name suggestions connected. ${sharedCosplayerNames.size} names available.`;
+        }
+        refreshExistingCosplayerSuggestions();
+      } catch (error) {
+        sharedNameStatus.textContent = `Community name suggestions unavailable: ${error instanceof Error ? error.message : "check the Supabase setup."}`;
+      } finally {
+        sharedNameLoadInProgress = false;
+      }
+    }
+
+    function scheduleSharedCosplayerDirectoryRefresh(delay = 15000) {
+      window.clearTimeout(sharedNameRefreshTimer);
+      if (!sharedPhotosEnabled) return;
+      sharedNameRefreshTimer = window.setTimeout(async () => {
+        await loadSharedCosplayerDirectory();
+        scheduleSharedCosplayerDirectoryRefresh();
+      }, delay);
+    }
+
+    async function loadSharedPhotoLibrary() {
+      if (!sharedPhotosEnabled) {
+        sharedPhotoStatus.textContent = "Shared photos are not connected yet. Set up Supabase to share images across visitors.";
+        sharedFacebookStatus.textContent = "Shared Facebook links are not connected yet. Set up Supabase to share profile URLs.";
+        return;
+      }
+
+      sharedPhotoStatus.textContent = "Connecting to shared photo library…";
+      try {
+        const response = await supabaseRequest("/rest/v1/cosplayer_photos?select=name_key,display_name,photo_path", {
+          method: "GET"
+        });
+        const rows = await response.json();
+        if (!Array.isArray(rows)) throw new Error("The shared photo response was not a list.");
+        const previousPhotos = new Map(sharedPhotos);
+        const photos = new Map();
+        rows.forEach((row) => {
+          if (typeof row.name_key === "string") {
+            photos.set(row.name_key, publicPhotoUrl(row.photo_path));
+          }
+        });
+        sharedPhotos.clear();
+        photos.forEach((photoUrl, nameKey) => sharedPhotos.set(nameKey, photoUrl));
+        sharedPhotoStatus.textContent = `Shared photo library connected. ${sharedPhotos.size} ${sharedPhotos.size === 1 ? "photo" : "photos"} available.`;
+        if (sharedValuesChangedForList(previousPhotos, sharedPhotos)) render();
+      } catch (error) {
+        sharedPhotoStatus.textContent = `Shared photo library unavailable: ${error instanceof Error ? error.message : "Check the Supabase setup."}`;
+      }
+      await loadSharedFacebookProfiles();
+    }
+
+    async function loadSharedFacebookProfiles() {
+      if (!sharedPhotosEnabled || sharedFacebookLoadInProgress) return;
+      sharedFacebookLoadInProgress = true;
+      sharedFacebookStatus.textContent = "Connecting to shared Facebook links…";
+      const previousProfiles = new Map(sharedFacebookUrls);
+      try {
+        const response = await supabaseRequest("/rest/v1/cosplayer_facebook_profiles?select=name_key,facebook_url", {
+          method: "GET"
+        });
+        const rows = await response.json();
+        if (!Array.isArray(rows)) throw new Error("The shared Facebook response was not a list.");
+
+        const profiles = new Map();
+        rows.forEach((row) => {
+          if (typeof row.name_key !== "string" || typeof row.facebook_url !== "string") {
+            throw new Error("The shared Facebook response contained an invalid profile.");
+          }
+          const facebookUrl = row.facebook_url ? safeHttpUrl(row.facebook_url) : "";
+          if (row.facebook_url && !facebookUrl) {
+            throw new Error("The shared Facebook response contained an invalid URL.");
+          }
+          profiles.set(row.name_key, facebookUrl);
+        });
+
+        sharedFacebookUrls.clear();
+        profiles.forEach((facebookUrl, nameKey) => sharedFacebookUrls.set(nameKey, facebookUrl));
+        for (const person of cosplayers) {
+          const nameKey = normalizeName(person.name);
+          const localUrl = safeHttpUrl(person.facebookUrl || "");
+          if (localUrl && !sharedFacebookUrls.has(nameKey)) {
+            await saveSharedFacebookUrl(person.name, localUrl);
+          }
+        }
+
+        sharedFacebookStatus.textContent = `Shared Facebook links connected. ${sharedFacebookUrls.size} ${sharedFacebookUrls.size === 1 ? "profile" : "profiles"} available.`;
+        if (sharedValuesChangedForList(previousProfiles, sharedFacebookUrls)) render();
+        else updateImportProfileLink();
+      } catch (error) {
+        sharedFacebookStatus.textContent = `Shared Facebook links unavailable: ${error instanceof Error ? error.message : "Check the Supabase setup."}`;
+        if (sharedValuesChangedForList(previousProfiles, sharedFacebookUrls)) render();
+        else updateImportProfileLink();
+      } finally {
+        sharedFacebookLoadInProgress = false;
+      }
+    }
+
+    async function saveSharedFacebookUrl(name, facebookUrl) {
+      if (!sharedPhotosEnabled) throw new Error("Shared Facebook links require Supabase setup.");
+      const nameKey = normalizeName(name);
+      const safeProfileUrl = facebookUrl ? safeHttpUrl(facebookUrl) : "";
+      if (!nameKey) throw new Error("A cosplayer name is required for a shared Facebook link.");
+      if (facebookUrl && !safeProfileUrl) throw new Error("Enter a valid HTTP or HTTPS profile link.");
+      if (safeProfileUrl.length > 2048) throw new Error("Facebook profile URLs must be 2048 characters or fewer.");
+
+      await supabaseRequest("/rest/v1/rpc/set_cosplayer_facebook_url", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          p_name_key: nameKey,
+          p_display_name: name,
+          p_facebook_url: safeProfileUrl
+        })
+      });
+      sharedFacebookUrls.set(nameKey, safeProfileUrl);
+    }
+
+    function parseRpcRow(responseData) {
+      const row = Array.isArray(responseData) ? responseData[0] : responseData;
+      if (!row || typeof row !== "object") throw new Error("The shared photo service returned an empty response.");
+      return row;
+    }
+
+    function getPhotoVoterId() {
+      let voterId = localStorage.getItem(photoVoterIdKey);
+      if (!voterId) {
+        voterId = crypto.randomUUID();
+        localStorage.setItem(photoVoterIdKey, voterId);
+      }
+      return voterId;
+    }
+
+    function renderPhotoVotePanel() {
+      const now = Date.now();
+      const activeProposals = [...photoVoteProposals.values()]
+        .filter((proposal) => proposal.expiresAt > now)
+        .sort((left, right) => left.expiresAt - right.expiresAt);
+
+      activeProposals.forEach((proposal) => {
+        let card = photoVoteCardElements.get(proposal.id);
+        if (!card) {
+          const element = document.createElement("article");
+          element.className = "photo-vote-card";
+          const title = document.createElement("h2");
+          const countdown = document.createElement("p");
+          countdown.className = "photo-vote-countdown";
+          const options = document.createElement("div");
+          options.className = "photo-vote-options";
+          const currentButton = document.createElement("button");
+          const proposedButton = document.createElement("button");
+          [currentButton, proposedButton].forEach((button) => {
+            button.type = "button";
+            button.className = "photo-vote-choice";
+            button.dataset.proposalId = proposal.id;
+            options.append(button);
+          });
+          const currentImage = document.createElement("img");
+          currentImage.alt = "";
+          const currentLabel = document.createElement("span");
+          currentButton.append(currentImage, currentLabel);
+          const proposedImage = document.createElement("img");
+          proposedImage.alt = "";
+          const proposedLabel = document.createElement("span");
+          proposedButton.append(proposedImage, proposedLabel);
+          currentButton.dataset.voteChoice = "current";
+          proposedButton.dataset.voteChoice = "proposed";
+          const message = document.createElement("p");
+          message.className = "photo-vote-counts";
+          element.append(title, countdown, options, message);
+          card = { element, title, countdown, currentButton, currentImage, currentLabel, proposedButton, proposedImage, proposedLabel, message };
+          photoVoteCardElements.set(proposal.id, card);
+          photoVotePanel.append(element);
+        }
+
+        const millisecondsRemaining = Math.max(0, proposal.expiresAt - now);
+        const secondsRemaining = Math.ceil(millisecondsRemaining / 1000);
+        const minutesRemaining = Math.ceil(millisecondsRemaining / 60000);
+        const hoursRemaining = Math.floor(minutesRemaining / 60);
+        const remainingMinutes = minutesRemaining % 60;
+        const remainingParts = [];
+        if (hoursRemaining) remainingParts.push(`${hoursRemaining} ${hoursRemaining === 1 ? "hour" : "hours"}`);
+        if (remainingMinutes || !hoursRemaining) remainingParts.push(`${remainingMinutes} ${remainingMinutes === 1 ? "minute" : "minutes"}`);
+        card.title.textContent = `Photo face-off: ${proposal.displayName}`;
+        card.countdown.textContent = `Voting closes in ${remainingParts.join(" ")}. One vote per browser.`;
+        if (card.currentImage.src !== proposal.currentPhotoUrl) card.currentImage.src = proposal.currentPhotoUrl;
+        if (card.proposedImage.src !== proposal.proposedPhotoUrl) card.proposedImage.src = proposal.proposedPhotoUrl;
+        card.currentLabel.textContent = `Keep current · ${proposal.currentVotes}`;
+        card.proposedLabel.textContent = `Use new photo · ${proposal.proposedVotes}`;
+        card.currentButton.setAttribute("aria-label", `Keep current photo for ${proposal.displayName}, ${proposal.currentVotes} votes`);
+        card.proposedButton.setAttribute("aria-label", `Use new photo for ${proposal.displayName}, ${proposal.proposedVotes} votes`);
+        card.currentButton.disabled = proposal.hasVoted || secondsRemaining === 0;
+        card.proposedButton.disabled = proposal.hasVoted || secondsRemaining === 0;
+        card.message.textContent = proposal.hasVoted
+          ? "Your vote is recorded."
+          : "The current photo stays if there is a tie or no votes.";
+      });
+
+      for (const [proposalId, card] of photoVoteCardElements) {
+        if (!photoVoteProposals.has(proposalId) || photoVoteProposals.get(proposalId).expiresAt <= now) {
+          card.element.remove();
+          photoVoteCardElements.delete(proposalId);
+        }
+      }
+
+      if (photoVoteError) {
+        if (!photoVoteErrorElement) {
+          photoVoteErrorElement = document.createElement("p");
+          photoVoteErrorElement.className = "photo-vote-error";
+          photoVotePanel.append(photoVoteErrorElement);
+        }
+        photoVoteErrorElement.textContent = photoVoteError;
+      } else if (photoVoteErrorElement) {
+        photoVoteErrorElement.remove();
+        photoVoteErrorElement = null;
+      }
+
+      if (!activeProposals.length && photoVoteResults.length) {
+        if (!photoVoteResultElement) {
+          const details = document.createElement("details");
+          details.className = "photo-vote-result";
+          const summary = document.createElement("summary");
+          summary.textContent = "Photo vote";
+          summary.title = "Hover or select to see the photo vote result";
+          const content = document.createElement("div");
+          content.className = "photo-vote-result-content";
+          details.addEventListener("mouseenter", () => { details.open = true; });
+          details.addEventListener("mouseleave", () => { details.open = false; });
+          details.addEventListener("focusin", () => { details.open = true; });
+          details.addEventListener("focusout", (event) => {
+            if (!details.contains(event.relatedTarget)) details.open = false;
+          });
+          details.append(summary, content);
+          photoVoteResultElement = details;
+          photoVotePanel.append(details);
+        }
+        const content = photoVoteResultElement.querySelector(".photo-vote-result-content");
+        content.replaceChildren();
+        photoVoteResults.slice(0, 3).forEach((result) => {
+          const line = document.createElement("p");
+          line.textContent = result.message;
+          content.append(line);
+        });
+      } else if (photoVoteResultElement) {
+        photoVoteResultElement.remove();
+        photoVoteResultElement = null;
+      }
+
+      photoVotePanel.hidden = photoVotePanel.childElementCount === 0;
+    }
+
+    async function castPhotoVote(proposal, choice, button) {
+      button.disabled = true;
+      photoVoteError = "";
+      try {
+        const voterId = getPhotoVoterId();
+        const response = await supabaseRequest("/rest/v1/rpc/cast_cosplayer_photo_vote", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            p_proposal_id: proposal.id,
+            p_voter_id: voterId,
+            p_choice: choice
+          })
+        });
+        const recorded = await response.json();
+        if (recorded !== true) throw new Error("This browser has already voted in this comparison.");
+        proposal.hasVoted = true;
+        renderPhotoVotePanel();
+        schedulePhotoVoteRefresh(0);
+      } catch (error) {
+        photoVoteError = error instanceof Error ? error.message : "Your vote couldn't be saved.";
+        button.disabled = false;
+        renderPhotoVotePanel();
+      }
+    }
+
+    async function finishPhotoVote(proposal) {
+      const response = await supabaseRequest("/rest/v1/rpc/finish_cosplayer_photo_vote", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ p_proposal_id: proposal.id })
+      });
+      const result = parseRpcRow(await response.json());
+      const message = result.vote_status === "accepted"
+        ? `${proposal.displayName}: the proposed photo won (${result.current_votes}–${result.proposed_votes}).`
+        : result.vote_status === "rejected" && result.current_votes !== result.proposed_votes
+          ? `${proposal.displayName}: the current photo won (${result.current_votes}–${result.proposed_votes}).`
+          : result.vote_status === "stale"
+            ? `${proposal.displayName}: the vote was skipped because the shared photo changed.`
+            : `${proposal.displayName}: the current photo stayed after a tie or no votes.`;
+      photoVoteResults.unshift({ message });
+      photoVoteResults.splice(3);
+      return result;
+    }
+
+    function schedulePhotoVoteRefresh(delay = 2000) {
+      window.clearTimeout(photoVoteRefreshTimer);
+      photoVoteRefreshTimer = window.setTimeout(refreshPhotoVoteState, delay);
+    }
+
+    async function refreshPhotoVoteState() {
+      if (!sharedPhotosEnabled || photoVoteRefreshInProgress) return;
+      photoVoteRefreshInProgress = true;
+      let sharedPhotoChanged = false;
+      let photoVoteFinalizationPending = false;
+      try {
+        const proposalsResponse = await supabaseRequest(
+          "/rest/v1/cosplayer_photo_proposals?select=id,name_key,display_name,current_photo_path,proposed_photo_path,expires_at,status&status=eq.pending&order=created_at.asc",
+          { method: "GET" }
+        );
+        const rows = await proposalsResponse.json();
+        if (!Array.isArray(rows)) throw new Error("The photo voting response was not a list.");
+
+        const now = Date.now();
+        for (const row of rows) {
+          if (Date.parse(row.expires_at) > now) continue;
+          try {
+            const result = await finishPhotoVote({ id: row.id, displayName: row.display_name });
+            if (result.vote_status === "accepted") sharedPhotoChanged = true;
+          } catch (error) {
+            if (!(error instanceof Error) || !error.message.includes("This photo vote is still open.")) throw error;
+            photoVoteFinalizationPending = true;
+          }
+        }
+
+        const voterId = (() => {
+          try {
+            return getPhotoVoterId();
+          } catch {
+            return "00000000-0000-0000-0000-000000000000";
+          }
+        })();
+        const activeRows = rows.filter((row) => Date.parse(row.expires_at) > Date.now());
+        const activeProposals = await Promise.all(activeRows.map(async (row) => {
+          const summaryResponse = await supabaseRequest("/rest/v1/rpc/get_cosplayer_photo_vote_summary", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ p_proposal_id: row.id, p_voter_id: voterId })
+          });
+          const summary = parseRpcRow(await summaryResponse.json());
+          return {
+            id: row.id,
+            nameKey: row.name_key,
+            displayName: row.display_name,
+            currentPhotoUrl: publicPhotoUrl(row.current_photo_path),
+            proposedPhotoUrl: publicPhotoUrl(row.proposed_photo_path),
+            expiresAt: Date.parse(row.expires_at),
+            currentVotes: Number(summary.current_votes) || 0,
+            proposedVotes: Number(summary.proposed_votes) || 0,
+            hasVoted: Boolean(summary.has_voted)
+          };
+        }));
+
+        photoVoteProposals.clear();
+        activeProposals.forEach((proposal) => photoVoteProposals.set(proposal.id, proposal));
+        photoVoteError = "";
+
+        if (sharedPhotoChanged || Date.now() - lastSharedPhotoRefresh > 10000) {
+          await loadSharedPhotoLibrary();
+          lastSharedPhotoRefresh = Date.now();
+        }
+      } catch (error) {
+        photoVoteError = `Photo voting unavailable: ${error instanceof Error ? error.message : "check the Supabase setup."}`;
+      } finally {
+        photoVoteRefreshInProgress = false;
+        renderPhotoVotePanel();
+        schedulePhotoVoteRefresh(photoVoteError ? 10000 : photoVoteFinalizationPending ? 1500 : photoVoteProposals.size ? 5000 : 3000);
+      }
+    }
+
+    async function uploadSharedPhotoObject(photoData, photoPath) {
+      const response = await fetch(photoData);
+      if (!response.ok) throw new Error("The selected photo couldn't be prepared for upload.");
+      const photoBlob = await response.blob();
+      await supabaseRequest(`/storage/v1/object/${sharedPhotoBucket}/${photoPath}`, {
+        method: "POST",
+        headers: { "Content-Type": "image/jpeg" },
+        body: photoBlob
+      });
+    }
+
+    async function addSharedPhoto(name, photoData) {
+      if (!sharedPhotosEnabled) return { status: "disabled" };
+      const nameKey = normalizeName(name);
+      if (!nameKey) throw new Error("A cosplayer name is required for the shared photo.");
+
+      if (!sharedPhotos.has(nameKey)) {
+        const photoPath = await storagePathForName(name);
+        try {
+          await uploadSharedPhotoObject(photoData, photoPath);
+          await supabaseRequest("/rest/v1/cosplayer_photos", {
+            method: "POST",
+            headers: { "Content-Type": "application/json", Prefer: "return=minimal" },
+            body: JSON.stringify({ name_key: nameKey, display_name: name, photo_path: photoPath })
+          });
+          sharedPhotos.set(nameKey, publicPhotoUrl(photoPath));
+          sharedPhotoStatus.textContent = `Shared photo library connected. ${sharedPhotos.size} ${sharedPhotos.size === 1 ? "photo" : "photos"} available.`;
+          render();
+          return { status: "added" };
+        } catch (error) {
+          await loadSharedPhotoLibrary();
+          if (!sharedPhotos.has(nameKey)) throw error;
+        }
+      }
+
+      const basePath = await storagePathForName(name);
+      const proposedPhotoPath = `${basePath.slice(0, -4)}-${crypto.randomUUID()}.jpg`;
+      await uploadSharedPhotoObject(photoData, proposedPhotoPath);
+      const startResponse = await supabaseRequest("/rest/v1/rpc/start_cosplayer_photo_vote", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ p_name_key: nameKey, p_proposed_photo_path: proposedPhotoPath })
+      });
+      const proposal = parseRpcRow(await startResponse.json());
+      if (proposal.started) {
+        photoVoteProposals.set(proposal.proposal_id, {
+          id: proposal.proposal_id,
+          nameKey: proposal.name_key,
+          displayName: proposal.display_name,
+          currentPhotoUrl: publicPhotoUrl(proposal.current_photo_path),
+          proposedPhotoUrl: publicPhotoUrl(proposal.proposed_photo_path),
+          expiresAt: Date.parse(proposal.expires_at),
+          currentVotes: 0,
+          proposedVotes: 0,
+          hasVoted: false
+        });
+        photoVoteResults.length = 0;
+        renderPhotoVotePanel();
+        schedulePhotoVoteRefresh(0);
+        return { status: "vote_started" };
+      }
+
+      schedulePhotoVoteRefresh(0);
+      return { status: "vote_already_open" };
+    }
+
+    function sharedPhotoResultMessage(result) {
+      if (result.status === "added") return " The photo is now in the shared library.";
+      if (result.status === "vote_started") return " A 5-minute vote has started between the current photo and this replacement.";
+      if (result.status === "vote_already_open") return " A shared photo vote is already open for this name; this replacement wasn't added to that vote.";
+      return "";
+    }
+
+    function photoFor(person) {
+      return sharedPhotos.get(normalizeName(person.name)) || person.photo || "";
+    }
+
+    function matchingNames(name) {
+      const normalizedName = name.trim().toLowerCase();
+      return cosplayers.filter((person) => person.name.trim().toLowerCase() === normalizedName);
+    }
+
+    function safeHttpUrl(value) {
+      try {
+        const url = new URL(value);
+        return url.protocol === "https:" || url.protocol === "http:" ? url.href : "";
+      } catch {
+        return "";
+      }
+    }
+
+    function facebookUrlFor(person) {
+      const nameKey = normalizeName(person.name);
+      const url = sharedFacebookUrls.has(nameKey)
+        ? sharedFacebookUrls.get(nameKey)
+        : person.facebookUrl || "";
+      return safeHttpUrl(url);
+    }
+
+    function facebookUrlForName(name, matchingPeople = []) {
+      const nameKey = normalizeName(name);
+      if (sharedFacebookUrls.has(nameKey)) return safeHttpUrl(sharedFacebookUrls.get(nameKey) || "");
+      return matchingPeople.map(facebookUrlFor).find(Boolean) || "";
+    }
+
+    async function resizePhoto(file) {
+      if (!file.type.startsWith("image/")) {
+        throw new Error("Choose an image file.");
+      }
+
+      const objectUrl = URL.createObjectURL(file);
+      try {
+        const image = new Image();
+        image.src = objectUrl;
+        await new Promise((resolve, reject) => {
+          image.onload = resolve;
+          image.onerror = () => reject(new Error("That image couldn't be opened."));
+        });
+
+        const scale = Math.min(1, 256 / Math.max(image.naturalWidth, image.naturalHeight));
+        const canvas = document.createElement("canvas");
+        canvas.width = Math.max(1, Math.round(image.naturalWidth * scale));
+        canvas.height = Math.max(1, Math.round(image.naturalHeight * scale));
+        const context = canvas.getContext("2d");
+        if (!context) throw new Error("Your browser couldn't process this image.");
+        context.drawImage(image, 0, 0, canvas.width, canvas.height);
+
+        const photo = canvas.toDataURL("image/jpeg", 0.78);
+        if (photo.length > 120000) {
+          throw new Error("This photo is still too large after resizing. Choose a simpler or smaller image.");
+        }
+        return photo;
+      } finally {
+        URL.revokeObjectURL(objectUrl);
+      }
+    }
+
+    function drawPhotoCrop(state) {
+      if (!state.image) return;
+      const canvas = state.canvas;
+      const context = canvas.getContext("2d");
+      if (!context) throw new Error("Your browser couldn't process this image.");
+
+      const size = canvas.width;
+      const scale = Math.max(size / state.image.naturalWidth, size / state.image.naturalHeight) * state.zoom;
+      const imageWidth = state.image.naturalWidth * scale;
+      const imageHeight = state.image.naturalHeight * scale;
+      const maxOffsetX = Math.max(0, (imageWidth - size) / 2);
+      const maxOffsetY = Math.max(0, (imageHeight - size) / 2);
+      state.offsetX = Math.max(-maxOffsetX, Math.min(maxOffsetX, state.offsetX));
+      state.offsetY = Math.max(-maxOffsetY, Math.min(maxOffsetY, state.offsetY));
+
+      context.clearRect(0, 0, size, size);
+      context.drawImage(
+        state.image,
+        (size - imageWidth) / 2 + state.offsetX,
+        (size - imageHeight) / 2 + state.offsetY,
+        imageWidth,
+        imageHeight
+      );
+      const croppedPhoto = canvas.toDataURL("image/jpeg", 0.78);
+      if (croppedPhoto.length > 120000) {
+        throw new Error("This photo is still too large after cropping. Choose a simpler or smaller image.");
+      }
+
+      state.croppedPhoto = croppedPhoto;
+      state.preview.src = croppedPhoto;
+      state.preview.hidden = false;
+    }
+
+    async function preparePhotoCrop(file, state) {
+      const loadId = ++state.loadId;
+      if (!file.type.startsWith("image/")) throw new Error("Choose an image file.");
+
+      const objectUrl = URL.createObjectURL(file);
+      try {
+        const image = new Image();
+        image.src = objectUrl;
+        await new Promise((resolve, reject) => {
+          image.onload = resolve;
+          image.onerror = () => reject(new Error("That image couldn't be opened."));
+        });
+        if (loadId !== state.loadId) return;
+
+        state.image = image;
+        state.zoom = 1;
+        state.offsetX = 0;
+        state.offsetY = 0;
+        state.zoomInput.value = "1";
+        state.cropEditor.hidden = false;
+        drawPhotoCrop(state);
+      } finally {
+        URL.revokeObjectURL(objectUrl);
+      }
+    }
+
+    async function fetchPhotoFromUrl(value) {
+      const photoUrl = safeHttpUrl(value);
+      if (!photoUrl || !photoUrl.startsWith("https://")) {
+        throw new Error("Use a valid HTTPS direct image URL.");
+      }
+
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 15000);
+      let response;
+      try {
+        response = await fetch(photoUrl, {
+          mode: "cors",
+          credentials: "omit",
+          signal: controller.signal
+        });
+      } catch {
+        if (controller.signal.aborted) {
+          throw new Error("The image request timed out.");
+        }
+        throw new Error("This image host blocks access from the site. Download the photo and upload it in Edit profile details instead.");
+      } finally {
+        clearTimeout(timeout);
+      }
+
+      if (!response.ok) {
+        throw new Error(`The image host returned an error (${response.status}).`);
+      }
+
+      const imageBlob = await response.blob();
+      if (!imageBlob.type.toLowerCase().startsWith("image/")) {
+        throw new Error("That URL didn't return an image. Use a direct photo link.");
+      }
+      if (imageBlob.size > 10 * 1024 * 1024) {
+        throw new Error("The image is larger than 10 MB.");
+      }
+
+      return resizePhoto(new File([imageBlob], "profile-photo", { type: imageBlob.type }));
+    }
+
+    function updatePlaceLimit() {
+      const matches = nameInput.value.trim() ? matchingNames(nameInput.value) : [];
+      const maxPlace = matches.length
+        ? cosplayers.length - matches.length + 1
+        : cosplayers.length + 1;
+      placeInput.max = String(maxPlace);
+      placeInput.value = String(Math.max(1, Math.min(Number(placeInput.value) || 1, maxPlace)));
+      updatePlaceIndicator();
+      placeHelper.textContent = matches.length
+        ? "This name is already in your list. Submitting will move them to the selected place."
+        : `Choose a place from #1 through #${maxPlace}. The number in parentheses is the total after adding.`;
+    }
+
+    function updatePlaceIndicator() {
+      const matches = nameInput.value.trim() ? matchingNames(nameInput.value) : [];
+      const totalAfterAdding = matches.length
+        ? cosplayers.length - matches.length + 1
+        : cosplayers.length + 1;
+      placeIndicator.textContent = `${placeInput.value || "1"} (${totalAfterAdding})`;
+    }
+
+    function hideExistingCosplayerSuggestions() {
+      existingCosplayerSuggestions.hidden = true;
+      nameInput.setAttribute("aria-expanded", "false");
+    }
+
+    function refreshExistingCosplayerSuggestions() {
+      const focused = document.activeElement === nameInput || existingCosplayerSuggestions.contains(document.activeElement);
+      if (!focused || (!cosplayers.length && !sharedCosplayerNames.size)) {
+        hideExistingCosplayerSuggestions();
+        return;
+      }
+
+      const query = nameInput.value.trim().toLowerCase();
+      const candidates = new Map(sharedCosplayerNames);
+      cosplayers.forEach((person) => candidates.set(normalizeName(person.name), person.name));
+      const matches = [...candidates.entries()]
+        .map(([nameKey, name]) => {
+          const index = cosplayers.findIndex((person) => normalizeName(person.name) === nameKey);
+          return { nameKey, name, localPerson: index >= 0 ? cosplayers[index] : null, index };
+        })
+        .filter(({ name }) => !query || name.toLowerCase().includes(query))
+        .sort((left, right) => left.name.localeCompare(right.name));
+      existingCosplayerSuggestionResults.replaceChildren();
+      existingCosplayerSuggestionCount.textContent = matches.length > 8
+        ? `${matches.length} matches`
+        : `${matches.length} ${matches.length === 1 ? "match" : "matches"}`;
+      if (!matches.length) {
+        const empty = document.createElement("p");
+        empty.className = "existing-cosplayer-empty";
+        empty.textContent = "No previously added cosplayers match.";
+        existingCosplayerSuggestionResults.append(empty);
+      } else {
+        matches.slice(0, 8).forEach(({ nameKey, name, localPerson, index }, suggestionIndex) => {
+          const option = document.createElement("button");
+          option.type = "button";
+          option.className = "existing-cosplayer-suggestion";
+          option.dataset.cosplayerName = name;
+          option.setAttribute("role", "option");
+          option.style.setProperty("--suggestion-index", String(suggestionIndex));
+
+          const photo = localPerson ? photoFor(localPerson) : sharedPhotos.get(nameKey) || "";
+          const avatar = document.createElement(photo ? "img" : "span");
+          avatar.className = "existing-cosplayer-avatar";
+          if (photo) {
+            avatar.src = photo;
+            avatar.alt = "";
+          } else {
+            avatar.textContent = name.trim().charAt(0).toUpperCase() || "?";
+          }
+
+          const copy = document.createElement("span");
+          copy.className = "existing-cosplayer-copy";
+          const optionName = document.createElement("span");
+          optionName.textContent = name;
+          const optionDetails = document.createElement("small");
+          optionDetails.textContent = localPerson
+            ? `Already on your list · currently #${index + 1}`
+            : "Shared by the community";
+          copy.append(optionName, optionDetails);
+
+          const optionPlace = document.createElement("span");
+          optionPlace.className = "existing-cosplayer-rank";
+          optionPlace.textContent = localPerson ? `#${index + 1}` : "Community";
+          option.append(avatar, copy, optionPlace);
+          existingCosplayerSuggestionResults.append(option);
+        });
+        if (matches.length > 8) {
+          const more = document.createElement("p");
+          more.className = "existing-cosplayer-empty";
+          more.textContent = `Type to filter the remaining ${matches.length - 8}.`;
+          existingCosplayerSuggestionResults.append(more);
+        }
+      }
+      existingCosplayerSuggestions.hidden = false;
+      nameInput.setAttribute("aria-expanded", "true");
+    }
+
+    function updateImportPlaceLimit() {
+      const name = importNameInput.value.trim();
+      const matches = name ? matchingNames(name) : [];
+      updateImportProfileLink(name, matches);
+      const maxPlace = matches.length
+        ? cosplayers.length - matches.length + 1
+        : cosplayers.length + 1;
+      importPlaceInput.max = String(maxPlace);
+      importPlaceInput.value = String(maxPlace);
+      importPlaceHelper.textContent = matches.length
+        ? `This name is already listed. Importing moves them to the last place (#${maxPlace}).`
+        : `New profiles are added last at #${maxPlace}.`;
+    }
+
+    function updateImportProfileLink(name = importNameInput.value.trim(), matches = matchingNames(name)) {
+      const savedProfileUrl = name ? facebookUrlForName(name, matches) : "";
+      if (savedProfileUrl && !importFacebookUrlInput.value) importFacebookUrlInput.value = savedProfileUrl;
+      facebookSearchButton.hidden = Boolean(savedProfileUrl);
+      existingFacebookProfile.hidden = !savedProfileUrl;
+      existingFacebookProfile.href = savedProfileUrl || "#";
+      if (savedProfileUrl) {
+        facebookSearchFallback.hidden = true;
+        facebookSearchStatus.textContent = "This cosplayer already has a saved Facebook profile.";
+      } else if (facebookSearchStatus.textContent.includes("already has a saved Facebook profile")) {
+        facebookSearchStatus.textContent = "";
+      }
+    }
+
+    function render() {
+      list.replaceChildren();
+      count.textContent = `${cosplayers.length} ${cosplayers.length === 1 ? "cosplayer" : "cosplayers"}`;
+      copyListButton.disabled = cosplayers.length === 0;
+      downloadListButton.disabled = cosplayers.length === 0;
+      downloadImageButton.disabled = cosplayers.length === 0;
+      downloadJsonButton.disabled = cosplayers.length === 0;
+      updatePlaceLimit();
+      updateImportPlaceLimit();
+      refreshExistingCosplayerSuggestions();
+
+      if (cosplayers.length === 0) {
+        const empty = document.createElement("li");
+        empty.className = "empty-state";
+        empty.textContent = "Your list is empty for now. Add someone above to get started.";
+        list.append(empty);
+        searchSummary.textContent = "";
+        return;
+      }
+
+      const query = searchInput.value.trim().toLowerCase();
+      let visibleCount = 0;
+      cosplayers.forEach((cosplayer, index) => {
+        const searchableText = `${cosplayer.name} ${cosplayer.notes || ""} ${facebookUrlFor(cosplayer)}`.toLowerCase();
+        if (query && !searchableText.includes(query)) return;
+        visibleCount += 1;
+
+        const item = document.createElement("li");
+        item.className = "rank-item";
+
+        const rank = document.createElement("span");
+        rank.className = "rank-number";
+        rank.textContent = `#${index + 1}`;
+
+        const info = document.createElement("div");
+        info.className = "person-info";
+
+        const name = document.createElement("span");
+        name.className = "person-name";
+        name.textContent = cosplayer.name;
+
+        const editNameBtn = document.createElement("button");
+        editNameBtn.type = "button";
+        editNameBtn.className = "edit-name-btn";
+        editNameBtn.title = "Edit name";
+        editNameBtn.setAttribute("aria-label", `Edit name for ${cosplayer.name}`);
+        editNameBtn.innerHTML = "✏️";
+
+        const nameWrapper = document.createElement("span");
+        nameWrapper.className = "person-heading";
+        const profilePhoto = photoFor(cosplayer);
+        if (profilePhoto) {
+          const avatar = document.createElement("img");
+          avatar.className = "person-avatar";
+          avatar.src = profilePhoto;
+          avatar.alt = `${cosplayer.name} profile`;
+          nameWrapper.append(avatar);
+        }
+        nameWrapper.append(name, editNameBtn);
+        info.append(nameWrapper);
+
+        if (cosplayer.notes) {
+          const note = document.createElement("span");
+          note.className = "profile-note";
+          note.textContent = cosplayer.notes;
+          info.append(note);
+        }
+
+        const actions = document.createElement("div");
+        actions.className = "rank-actions";
+        actions.dataset.id = cosplayer.id;
+
+        const label = document.createElement("label");
+        label.append("Move to");
+
+        const select = document.createElement("select");
+        select.name = "place";
+        select.setAttribute("aria-label", `Move ${cosplayer.name} to place`);
+        cosplayers.forEach((_, placeIndex) => {
+          const option = document.createElement("option");
+          option.value = String(placeIndex + 1);
+          option.textContent = `#${placeIndex + 1}`;
+          option.selected = placeIndex === index;
+          select.append(option);
+        });
+        label.append(select);
+        actions.append(label);
+
+        const removeButton = document.createElement("button");
+        removeButton.type = "button";
+        removeButton.className = "remove-cosplayer";
+        removeButton.dataset.removeId = cosplayer.id;
+        removeButton.textContent = "Remove";
+        actions.append(removeButton);
+
+        const profileUrl = facebookUrlFor(cosplayer);
+        if (profileUrl) {
+          const profileLink = document.createElement("a");
+          profileLink.className = "profile-link";
+          profileLink.href = profileUrl;
+          profileLink.target = "_blank";
+          profileLink.rel = "noopener noreferrer";
+          profileLink.textContent = "Open profile";
+          actions.append(profileLink);
+        }
+
+        const profileDetails = document.createElement("details");
+        profileDetails.className = "profile-details";
+        const profileSummary = document.createElement("summary");
+        profileSummary.textContent = "Edit profile details";
+
+        const profileForm = document.createElement("form");
+        profileForm.className = "profile-form";
+        profileForm.dataset.profileId = cosplayer.id;
+
+        const profileNameLabel = document.createElement("label");
+        profileNameLabel.append("Cosplayer name");
+        const profileNameInput = document.createElement("input");
+        profileNameInput.type = "text";
+        profileNameInput.name = "name";
+        profileNameInput.maxLength = 80;
+        profileNameInput.value = cosplayer.name;
+        profileNameInput.required = true;
+        profileNameLabel.append(profileNameInput);
+
+        const photoLabel = document.createElement("div");
+        photoLabel.className = "photo-field";
+        const photoInputId = `profile-photo-${index}`;
+        const photoInputLabel = document.createElement("label");
+        photoInputLabel.htmlFor = photoInputId;
+        photoInputLabel.textContent = "Profile photo (optional)";
+        const photoControls = document.createElement("span");
+        photoControls.className = "photo-controls";
+        const editorPhotoSource = photoFor(cosplayer);
+        const photoPreview = document.createElement("img");
+        photoPreview.hidden = !editorPhotoSource;
+        if (editorPhotoSource) {
+          photoPreview.src = editorPhotoSource;
+        }
+        photoPreview.alt = `${cosplayer.name} profile photo preview`;
+        photoControls.append(photoPreview);
+        const photoInput = document.createElement("input");
+        photoInput.type = "file";
+        photoInput.name = "photo";
+        photoInput.id = photoInputId;
+        photoInput.accept = "image/*";
+        photoControls.append(photoInput);
+        const removePhotoButton = document.createElement("button");
+        removePhotoButton.type = "button";
+        removePhotoButton.className = "remove-photo";
+        removePhotoButton.textContent = "Remove photo";
+        removePhotoButton.hidden = !cosplayer.photo;
+        photoControls.append(removePhotoButton);
+
+        const cropEditor = document.createElement("div");
+        cropEditor.className = "photo-crop-editor";
+        cropEditor.hidden = true;
+        const cropCanvas = document.createElement("canvas");
+        cropCanvas.className = "photo-crop-canvas";
+        cropCanvas.width = 256;
+        cropCanvas.height = 256;
+        cropCanvas.tabIndex = 0;
+        cropCanvas.setAttribute("role", "img");
+        cropCanvas.setAttribute("aria-label", `Crop preview for ${cosplayer.name}; drag to reposition`);
+        const cropControls = document.createElement("div");
+        cropControls.className = "photo-crop-controls";
+        const zoomLabel = document.createElement("label");
+        zoomLabel.append("Zoom");
+        const zoomInput = document.createElement("input");
+        zoomInput.type = "range";
+        zoomInput.min = "1";
+        zoomInput.max = "3";
+        zoomInput.step = "0.01";
+        zoomInput.value = "1";
+        zoomInput.setAttribute("aria-label", `Zoom ${cosplayer.name}'s profile photo`);
+        zoomLabel.append(zoomInput);
+        const resetCropButton = document.createElement("button");
+        resetCropButton.type = "button";
+        resetCropButton.textContent = "Center crop";
+        const cropInstructions = document.createElement("p");
+        cropInstructions.textContent = "Drag the image to frame it. The round preview shows what will be saved.";
+        cropControls.append(zoomLabel, resetCropButton, cropInstructions);
+        cropEditor.append(cropCanvas, cropControls);
+        photoLabel.append(photoInputLabel, photoControls, cropEditor);
+
+        const cropState = {
+          canvas: cropCanvas,
+          cropEditor,
+          preview: photoPreview,
+          zoomInput,
+          image: null,
+          zoom: 1,
+          offsetX: 0,
+          offsetY: 0,
+          croppedPhoto: "",
+          loadId: 0,
+          savedPhoto: editorPhotoSource,
+          drag: null
+        };
+        photoCropStates.set(profileForm, cropState);
+
+        photoInput.addEventListener("change", async () => {
+          const file = photoInput.files[0];
+          if (!file) return;
+          delete profileForm.dataset.removePhoto;
+          const expectedLoadId = cropState.loadId + 1;
+          try {
+            await preparePhotoCrop(file, cropState);
+            if (cropState.loadId === expectedLoadId && cropState.croppedPhoto) {
+              removePhotoButton.hidden = false;
+            }
+          } catch (error) {
+            if (cropState.loadId !== expectedLoadId) return;
+            cropState.image = null;
+            cropState.croppedPhoto = "";
+            cropState.cropEditor.hidden = true;
+            photoInput.value = "";
+            photoPreview.src = cropState.savedPhoto;
+            photoPreview.hidden = !cropState.savedPhoto;
+            showStatus(`Photo preview failed: ${error instanceof Error ? error.message : "The image couldn't be processed."}`, true);
+          }
+        });
+
+        zoomInput.addEventListener("input", () => {
+          cropState.zoom = Number(zoomInput.value);
+          try {
+            drawPhotoCrop(cropState);
+          } catch (error) {
+            showStatus(`Photo preview failed: ${error instanceof Error ? error.message : "The image couldn't be processed."}`, true);
+          }
+        });
+
+        resetCropButton.addEventListener("click", () => {
+          cropState.zoom = 1;
+          cropState.offsetX = 0;
+          cropState.offsetY = 0;
+          zoomInput.value = "1";
+          try {
+            drawPhotoCrop(cropState);
+          } catch (error) {
+            showStatus(`Photo preview failed: ${error instanceof Error ? error.message : "The image couldn't be processed."}`, true);
+          }
+        });
+
+        cropCanvas.addEventListener("pointerdown", (event) => {
+          if (!cropState.image) return;
+          cropState.drag = {
+            pointerId: event.pointerId,
+            x: event.clientX,
+            y: event.clientY,
+            offsetX: cropState.offsetX,
+            offsetY: cropState.offsetY
+          };
+          cropCanvas.setPointerCapture(event.pointerId);
+          cropCanvas.classList.add("is-dragging");
+        });
+
+        cropCanvas.addEventListener("pointermove", (event) => {
+          if (!cropState.drag || cropState.drag.pointerId !== event.pointerId) return;
+          const rect = cropCanvas.getBoundingClientRect();
+          cropState.offsetX = cropState.drag.offsetX + (event.clientX - cropState.drag.x) * cropCanvas.width / rect.width;
+          cropState.offsetY = cropState.drag.offsetY + (event.clientY - cropState.drag.y) * cropCanvas.height / rect.height;
+          try {
+            drawPhotoCrop(cropState);
+          } catch (error) {
+            showStatus(`Photo preview failed: ${error instanceof Error ? error.message : "The image couldn't be processed."}`, true);
+          }
+        });
+
+        const stopCropDrag = (event) => {
+          if (!cropState.drag || cropState.drag.pointerId !== event.pointerId) return;
+          cropState.drag = null;
+          cropCanvas.classList.remove("is-dragging");
+        };
+        cropCanvas.addEventListener("pointerup", stopCropDrag);
+        cropCanvas.addEventListener("pointercancel", stopCropDrag);
+
+        const facebookLabel = document.createElement("label");
+        facebookLabel.append("Facebook profile URL (optional)");
+        const facebookInput = document.createElement("input");
+        facebookInput.type = "url";
+        facebookInput.name = "facebookUrl";
+        facebookInput.placeholder = "https://www.facebook.com/...";
+        facebookInput.value = facebookUrlFor(cosplayer);
+        facebookLabel.append(facebookInput);
+
+        const notesLabel = document.createElement("label");
+        notesLabel.className = "notes-field";
+        notesLabel.append("Notes");
+        const notesInput = document.createElement("textarea");
+        notesInput.name = "notes";
+        notesInput.maxLength = 500;
+        notesInput.placeholder = "What makes their cosplay stand out?";
+        notesInput.value = cosplayer.notes || "";
+        notesLabel.append(notesInput);
+
+        const saveProfileButton = document.createElement("button");
+        saveProfileButton.type = "submit";
+        saveProfileButton.textContent = "Save profile";
+        profileForm.append(profileNameLabel, photoLabel, facebookLabel, notesLabel, saveProfileButton);
+        profileDetails.append(profileSummary, profileForm);
+
+        editNameBtn.addEventListener("click", () => {
+          profileDetails.open = true;
+          profileNameInput.focus();
+          profileNameInput.select();
+        });
+
+        item.append(rank, info, actions, profileDetails);
+        list.append(item);
+      });
+
+      if (visibleCount === 0) {
+        const empty = document.createElement("li");
+        empty.className = "empty-state";
+        empty.textContent = `No cosplayers found for "${searchInput.value.trim()}".`;
+        list.append(empty);
+      }
+
+      searchSummary.textContent = query
+        ? `Showing ${visibleCount} of ${cosplayers.length} ${cosplayers.length === 1 ? "cosplayer" : "cosplayers"}.`
+        : "";
+    }
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const name = nameInput.value.trim();
+      const place = Number(placeInput.value);
+      const matches = matchingNames(name);
+      if (!name) {
+        showStatus("Enter a cosplayer name to add them.", true);
+        nameInput.focus();
+        return;
+      }
+      const maxPlace = matches.length
+        ? cosplayers.length - matches.length + 1
+        : cosplayers.length + 1;
+      if (!Number.isInteger(place) || place < 1 || place > maxPlace) {
+        showStatus(`Choose a place between 1 and ${maxPlace}.`, true);
+        placeInput.focus();
+        return;
+      }
+
+      const existing = matches[0];
+      if (existing) {
+        cosplayers = cosplayers.filter((person) => !matches.includes(person));
+        existing.name = name;
+      }
+      cosplayers.splice(place - 1, 0, existing || { id: `${Date.now()}-${Math.random()}`, name });
+      const saved = save();
+      render();
+      nameInput.value = "";
+      updatePlaceLimit();
+      hideExistingCosplayerSuggestions();
+      nameInput.focus();
+      if (saved) {
+        let message = existing
+          ? `${name} moved to #${place}. Their previous entry was replaced.`
+          : `${name} added at #${place}. Anyone at this place or below shifts down one place.`;
+        let updateFailed = false;
+        if (sharedPhotosEnabled && !sharedCosplayerNames.has(normalizeName(name))) {
+          try {
+            await registerSharedCosplayerNames([name]);
+            message += " The name is now suggested for everyone.";
+          } catch (error) {
+            updateFailed = true;
+            const detail = error instanceof Error ? error.message : "check the Supabase setup.";
+            sharedNameStatus.textContent = `Community name sync failed: ${detail}`;
+            message += ` Shared name suggestion failed: ${detail}`;
+          }
+        }
+        showStatus(message, updateFailed);
+      }
+    });
+
+    nameInput.addEventListener("input", () => {
+      updatePlaceLimit();
+      refreshExistingCosplayerSuggestions();
+    });
+    nameInput.addEventListener("focus", refreshExistingCosplayerSuggestions);
+    nameInput.addEventListener("blur", () => {
+      window.setTimeout(() => {
+        if (!existingCosplayerSuggestions.contains(document.activeElement)) {
+          hideExistingCosplayerSuggestions();
+        }
+      }, 200);
+    });
+    nameInput.addEventListener("keydown", (event) => {
+      if (event.key === "Escape") {
+        hideExistingCosplayerSuggestions();
+        return;
+      }
+      if (event.key === "ArrowDown" && !existingCosplayerSuggestions.hidden) {
+        const firstSuggestion = existingCosplayerSuggestions.querySelector("button");
+        if (firstSuggestion) {
+          event.preventDefault();
+          firstSuggestion.focus();
+        }
+      }
+    });
+    placeInput.addEventListener("input", updatePlaceIndicator);
+    existingCosplayerSuggestions.addEventListener("mousedown", (event) => {
+      if (event.target.closest("button[data-cosplayer-name]")) event.preventDefault();
+    });
+    existingCosplayerSuggestions.addEventListener("click", (event) => {
+      const button = event.target.closest("button[data-cosplayer-name]");
+      if (!button) return;
+      const localPerson = cosplayers.find((person) =>
+        normalizeName(person.name) === normalizeName(button.dataset.cosplayerName)
+      );
+      nameInput.value = localPerson ? localPerson.name : button.dataset.cosplayerName;
+      updatePlaceLimit();
+      nameInput.focus();
+      hideExistingCosplayerSuggestions();
+    });
+    existingCosplayerSuggestions.addEventListener("keydown", (event) => {
+      const options = [...existingCosplayerSuggestions.querySelectorAll("button[data-cosplayer-name]")];
+      const currentIndex = options.indexOf(document.activeElement);
+      if (event.key === "Escape") {
+        event.preventDefault();
+        hideExistingCosplayerSuggestions();
+        nameInput.focus();
+      } else if (event.key === "ArrowDown" && currentIndex < options.length - 1) {
+        event.preventDefault();
+        options[currentIndex + 1].focus();
+      } else if (event.key === "ArrowUp") {
+        event.preventDefault();
+        if (currentIndex > 0) options[currentIndex - 1].focus();
+        else nameInput.focus();
+      }
+    });
+    searchInput.addEventListener("input", render);
+    importNameInput.addEventListener("input", updateImportPlaceLimit);
+
+    list.addEventListener("click", (event) => {
+      const editNameButton = event.target.closest("button.edit-name-btn");
+      if (editNameButton) {
+        const item = editNameButton.closest(".rank-item");
+        const profileDetails = item.querySelector(".profile-details");
+        const profileNameInput = profileDetails.querySelector('input[name="name"]');
+        profileDetails.open = true;
+        profileNameInput.scrollIntoView({ behavior: "smooth", block: "center" });
+        profileNameInput.focus({ preventScroll: true });
+        profileNameInput.select();
+        return;
+      }
+
+      const removePhotoButton = event.target.closest("button.remove-photo");
+      if (removePhotoButton) {
+        const profileForm = removePhotoButton.closest(".profile-form");
+        const cropState = photoCropStates.get(profileForm);
+        profileForm.dataset.removePhoto = "true";
+        const photoInput = profileForm.querySelector('input[name="photo"]');
+        photoInput.value = "";
+        if (cropState) {
+          cropState.loadId += 1;
+          cropState.image = null;
+          cropState.croppedPhoto = "";
+          cropState.savedPhoto = "";
+          cropState.cropEditor.hidden = true;
+        }
+        removePhotoButton.hidden = true;
+        const preview = profileForm.querySelector(".photo-controls img");
+        if (preview) preview.hidden = true;
+        return;
+      }
+
+      const removeButton = event.target.closest("button[data-remove-id]");
+      if (!removeButton) return;
+
+      const person = cosplayers.find((cosplayer) => cosplayer.id === removeButton.dataset.removeId);
+      if (!person) {
+        showStatus("That cosplayer couldn't be found. Please reload and try again.", true);
+        return;
+      }
+      if (!window.confirm(`Remove ${person.name} from your tierlist?`)) return;
+
+      cosplayers = cosplayers.filter((cosplayer) => cosplayer.id !== person.id);
+      const saved = save();
+      render();
+      if (saved) showStatus(`${person.name} was removed from your tierlist.`);
+    });
+
+    list.addEventListener("change", (event) => {
+      if (event.target.matches('input[name="photo"]')) {
+        const profileForm = event.target.closest(".profile-form");
+        if (event.target.files.length) delete profileForm.dataset.removePhoto;
+        return;
+      }
+
+      const placeSelect = event.target.closest(".rank-actions select");
+      if (placeSelect) {
+        const fromIndex = cosplayers.findIndex((person) =>
+          person.id === placeSelect.closest(".rank-actions").dataset.id
+        );
+        const place = Number(placeSelect.value);
+        if (fromIndex < 0 || !Number.isInteger(place) || place < 1 || place > cosplayers.length) {
+          showStatus("That move couldn't be completed. Please try again.", true);
+          render();
+          return;
+        }
+        if (fromIndex === place - 1) return;
+
+        const [person] = cosplayers.splice(fromIndex, 1);
+        cosplayers.splice(place - 1, 0, person);
+        const saved = save();
+        render();
+        if (saved) showStatus(`${person.name} moved to #${place}. The rankings have been adjusted.`);
+      }
+    });
+
+    facebookSearchButton.addEventListener("click", () => {
+      const query = importNameInput.value.trim();
+      if (!query) {
+        showImportStatus("Enter the cosplayer name before searching Facebook.", true);
+        importNameInput.focus();
+        return;
+      }
+
+      const url = `https://www.facebook.com/search/top/?q=${encodeURIComponent(query)}`;
+      facebookSearchFallback.href = url;
+      try {
+        const popup = window.open(url, "facebook-profile-search", "popup,width=760,height=680,scrollbars=yes,resizable=yes");
+        if (popup) {
+          facebookSearchStatus.textContent = "Facebook opened in a separate window. Paste the profile URL here when you find it.";
+          facebookSearchFallback.hidden = true;
+        } else {
+          facebookSearchStatus.textContent = "Your browser blocked the popup. Use the link below to open Facebook search.";
+          facebookSearchFallback.hidden = false;
+        }
+      } catch {
+        facebookSearchStatus.textContent = "The popup couldn't open. Use the link below to open Facebook search.";
+        facebookSearchFallback.hidden = false;
+      }
+    });
+
+    facebookImportForm.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const name = importNameInput.value.trim();
+      const place = Number(importPlaceInput.value);
+      const facebookUrl = importFacebookUrlInput.value.trim();
+      const safeProfileUrl = safeHttpUrl(facebookUrl);
+      const matches = matchingNames(name);
+      if (!name) {
+        showImportStatus("Enter the name shown on the Facebook profile.", true);
+        importNameInput.focus();
+        return;
+      }
+      if (!safeProfileUrl) {
+        showImportStatus("Enter a valid HTTP or HTTPS Facebook profile URL.", true);
+        importFacebookUrlInput.focus();
+        return;
+      }
+
+      const maxPlace = matches.length
+        ? cosplayers.length - matches.length + 1
+        : cosplayers.length + 1;
+      if (!Number.isInteger(place) || place < 1 || place > maxPlace) {
+        showImportStatus(`Choose a place between 1 and ${maxPlace}.`, true);
+        importPlaceInput.focus();
+        return;
+      }
+
+      const existing = matches[0];
+      let photo = existing && existing.photo ? existing.photo : "";
+      const photoUrl = importPhotoUrlInput.value.trim();
+      const photoWasProvided = Boolean(photoUrl);
+      if (photoUrl) {
+        showImportStatus("Fetching and resizing the profile photo...");
+        try {
+          photo = await fetchPhotoFromUrl(photoUrl);
+        } catch (error) {
+          showImportStatus(`Photo wasn't imported: ${error instanceof Error ? error.message : "The image couldn't be loaded."}`, true);
+          importPhotoUrlInput.focus();
+          return;
+        }
+      }
+
+      if (existing) {
+        cosplayers = cosplayers.filter((person) => !matches.includes(person));
+        existing.name = name;
+        existing.facebookUrl = safeProfileUrl;
+        existing.photo = photo;
+      }
+      const person = existing || {
+        id: `${Date.now()}-${Math.random()}`,
+        name,
+        facebookUrl: safeProfileUrl,
+        photo
+      };
+      if (!existing) person.photo = photo;
+      cosplayers.splice(place - 1, 0, person);
+      const saved = save();
+      render();
+      if (saved) {
+        let message = existing
+          ? `${person.name}'s Facebook profile was updated and moved to #${place}.`
+          : `${person.name} was imported at #${place}.`;
+        let updateFailed = false;
+        if (sharedPhotosEnabled) {
+          if (!sharedCosplayerNames.has(normalizeName(person.name))) {
+            try {
+              await registerSharedCosplayerNames([person.name]);
+              message += " The name is now suggested for everyone.";
+            } catch (error) {
+              updateFailed = true;
+              const detail = error instanceof Error ? error.message : "check the Supabase setup.";
+              sharedNameStatus.textContent = `Community name sync failed: ${detail}`;
+              message += ` Shared name suggestion failed: ${detail}`;
+            }
+          }
+          try {
+            await saveSharedFacebookUrl(person.name, safeProfileUrl);
+            render();
+            message += " The Facebook profile URL is shared with everyone.";
+          } catch (error) {
+            updateFailed = true;
+            message += ` Shared Facebook URL update failed: ${error instanceof Error ? error.message : "check the Supabase setup."}`;
+          }
+        }
+        if (photo && sharedPhotosEnabled && photoWasProvided) {
+          try {
+            const result = await addSharedPhoto(person.name, photo);
+            message += sharedPhotoResultMessage(result);
+          } catch (error) {
+            updateFailed = true;
+            message += ` The shared photo update failed: ${error instanceof Error ? error.message : "check Supabase setup."}`;
+          }
+        }
+        showImportStatus(message, updateFailed);
+        importNameInput.value = "";
+        importFacebookUrlInput.value = "";
+        importPhotoUrlInput.value = "";
+        updateImportPlaceLimit();
+      }
+    });
+
+    list.addEventListener("submit", async (event) => {
+      const profileForm = event.target.closest("form[data-profile-id]");
+      if (!profileForm) return;
+      event.preventDefault();
+      const person = cosplayers.find((cosplayer) => cosplayer.id === profileForm.dataset.profileId);
+      if (!person) {
+        showStatus("That profile couldn't be found. Please reload and try again.", true);
+        return;
+      }
+
+      const values = new FormData(profileForm);
+      const name = String(values.get("name") || "").trim();
+      const facebookUrl = String(values.get("facebookUrl") || "").trim();
+      const duplicate = cosplayers.find((cosplayer) =>
+        cosplayer.id !== person.id && cosplayer.name.trim().toLowerCase() === name.toLowerCase()
+      );
+      if (!name || name.length > 80) {
+        showStatus("Enter a name between 1 and 80 characters.", true);
+        return;
+      }
+      if (duplicate) {
+        showStatus(`Another cosplayer is already named ${duplicate.name}. Choose a different name.`, true);
+        return;
+      }
+      if (facebookUrl && !safeHttpUrl(facebookUrl)) {
+        showStatus("Enter a valid HTTP or HTTPS profile link.", true);
+        return;
+      }
+
+      let photo = person.photo || "";
+      const photoInput = profileForm.querySelector('input[name="photo"]');
+      const photoWasChanged = Boolean(photoInput.files.length);
+      if (photoInput.files.length) {
+        const cropState = photoCropStates.get(profileForm);
+        if (!cropState || !cropState.croppedPhoto) {
+          showStatus("Photo wasn't saved: wait for the crop preview to finish, then try again.", true);
+          return;
+        }
+        photo = cropState.croppedPhoto;
+      } else if (profileForm.dataset.removePhoto === "true") {
+        photo = "";
+      }
+
+      const oldName = person.name;
+      person.name = name;
+      person.facebookUrl = facebookUrl;
+      person.notes = String(values.get("notes") || "").trim();
+      person.photo = photo;
+      const saved = save();
+      render();
+      if (saved) {
+        let message = oldName === name
+          ? `${name}'s profile details were saved.`
+          : `${oldName} was renamed to ${name}.`;
+        let updateFailed = false;
+        if (sharedPhotosEnabled) {
+          if (!sharedCosplayerNames.has(normalizeName(name))) {
+            try {
+              await registerSharedCosplayerNames([name]);
+              message += " The name is now suggested for everyone.";
+            } catch (error) {
+              updateFailed = true;
+              const detail = error instanceof Error ? error.message : "check the Supabase setup.";
+              sharedNameStatus.textContent = `Community name sync failed: ${detail}`;
+              message += ` Shared name suggestion failed: ${detail}`;
+            }
+          }
+          try {
+            await saveSharedFacebookUrl(name, facebookUrl);
+            render();
+            message += " The Facebook profile URL is shared with everyone.";
+          } catch (error) {
+            updateFailed = true;
+            message += ` Shared Facebook URL update failed: ${error instanceof Error ? error.message : "check the Supabase setup."}`;
+          }
+        }
+        if (photo && sharedPhotosEnabled && (photoWasChanged || oldName !== name)) {
+          try {
+            const result = await addSharedPhoto(name, photo);
+            message += sharedPhotoResultMessage(result);
+          } catch (error) {
+            updateFailed = true;
+            message += ` The shared photo update failed: ${error instanceof Error ? error.message : "check Supabase setup."}`;
+          }
+        }
+        showStatus(message, updateFailed);
+      }
+    });
+
+    function shareText() {
+      return `My Cosplayer Tierlist\n\n${cosplayers.map((person, index) => `${index + 1}. ${person.name}`).join("\n")}`;
+    }
+
+    function backupText() {
+      return JSON.stringify({
+        format: "cosplayer-tierlist",
+        version: 1,
+        cosplayers: cosplayers.map((person) => ({
+          name: person.name,
+          notes: person.notes || "",
+          facebookUrl: facebookUrlFor(person),
+          photo: person.photo || ""
+        }))
+      }, null, 2);
+    }
+
+    function validateImportedEntries(entries) {
+      if (!Array.isArray(entries) || entries.length === 0) {
+        throw new Error("The file doesn't contain any cosplayers.");
+      }
+
+      const seenNames = new Set();
+      return entries.map((entry, index) => {
+        const data = typeof entry === "string" ? { name: entry } : entry;
+        if (!data || typeof data !== "object" || Array.isArray(data)) {
+          throw new Error(`Entry ${index + 1} must be a name or profile object.`);
+        }
+
+        const name = typeof data.name === "string" ? data.name.trim() : "";
+        if (!name || name.length > 80) {
+          throw new Error(`Entry ${index + 1} needs a name of 1–80 characters.`);
+        }
+
+        const normalizedName = name.toLowerCase();
+        if (seenNames.has(normalizedName)) {
+          throw new Error(`"${name}" appears more than once in the import file.`);
+        }
+        seenNames.add(normalizedName);
+
+        const notes = data.notes === undefined ? "" : data.notes;
+        const facebookUrl = data.facebookUrl === undefined ? "" : data.facebookUrl;
+        const photo = data.photo === undefined ? "" : data.photo;
+        if (typeof notes !== "string" || notes.length > 500) {
+          throw new Error(`Notes for "${name}" must be 500 characters or fewer.`);
+        }
+        if (typeof facebookUrl !== "string") {
+          throw new Error(`The profile link for "${name}" must be text.`);
+        }
+        if (facebookUrl.trim() && !safeHttpUrl(facebookUrl.trim())) {
+          throw new Error(`The profile link for "${name}" must be an HTTP or HTTPS URL.`);
+        }
+        if (typeof photo !== "string" || (photo && (
+          photo.length > 120000 || !/^data:image\/jpeg;base64,[A-Za-z0-9+/]+={0,2}$/.test(photo)
+        ))) {
+          throw new Error(`The photo for "${name}" must be a resized JPEG profile photo.`);
+        }
+
+        return {
+          id: `${Date.now()}-${Math.random()}-${index}`,
+          name,
+          notes: notes.trim(),
+          facebookUrl: facebookUrl.trim() ? safeHttpUrl(facebookUrl.trim()) : "",
+          photo
+        };
+      });
+    }
+
+    async function readImportFile(file) {
+      const contents = await file.text();
+      const trimmedContents = contents.trim();
+      if (!trimmedContents) throw new Error("The selected file is empty.");
+
+      const isJsonFile = file.name.toLowerCase().endsWith(".json");
+      if (isJsonFile || trimmedContents.startsWith("{") || trimmedContents.startsWith("[")) {
+        let parsed;
+        try {
+          parsed = JSON.parse(trimmedContents);
+        } catch {
+          throw new Error("The JSON file is invalid.");
+        }
+        const entries = Array.isArray(parsed) ? parsed : parsed && parsed.cosplayers;
+        return validateImportedEntries(entries);
+      }
+
+      const entries = contents.split(/\r?\n/)
+        .map((line) => line.trim())
+        .filter((line) => line && line.toLowerCase() !== "my cosplayer tierlist")
+        .map((line) => line.replace(/^(?:#\s*)?\d+[.)]\s*/, "").trim());
+      return validateImportedEntries(entries);
+    }
+
+    function downloadFile(contents, filename, contentType) {
+      const file = new Blob([contents], { type: contentType });
+      const url = URL.createObjectURL(file);
+      const downloadLink = document.createElement("a");
+      downloadLink.href = url;
+      downloadLink.download = filename;
+      document.body.append(downloadLink);
+      downloadLink.click();
+      downloadLink.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    async function downloadRankingImage() {
+      const width = 1100;
+      const headerHeight = 170;
+      const rowHeight = 100;
+      const height = headerHeight + cosplayers.length * rowHeight + 36;
+      if (height > 32767) {
+        throw new Error("This list is too long to fit in one image.");
+      }
+
+      const canvas = document.createElement("canvas");
+      canvas.width = width;
+      canvas.height = height;
+      const context = canvas.getContext("2d");
+      if (!context) throw new Error("Your browser couldn't create the ranking image.");
+
+      context.fillStyle = "#111015";
+      context.fillRect(0, 0, width, height);
+      context.fillStyle = "#d7a4ff";
+      context.font = "700 18px system-ui, sans-serif";
+      context.fillText("YOUR PERSONAL RANKING", 52, 48);
+      context.fillStyle = "#f5f0f7";
+      context.font = "800 42px system-ui, sans-serif";
+      context.fillText("Cosplayer Tierlist", 52, 102);
+      context.fillStyle = "#aaa3b3";
+      context.font = "16px system-ui, sans-serif";
+      context.fillText(`${cosplayers.length} ${cosplayers.length === 1 ? "cosplayer" : "cosplayers"}  •  ${new Date().toLocaleDateString()}`, 54, 136);
+
+      for (let index = 0; index < cosplayers.length; index += 1) {
+        const person = cosplayers[index];
+        const top = headerHeight + index * rowHeight;
+        context.fillStyle = index % 2 === 0 ? "#1b1921" : "#16141b";
+        context.fillRect(32, top, width - 64, rowHeight);
+        context.strokeStyle = "#35313e";
+        context.beginPath();
+        context.moveTo(32, top + rowHeight);
+        context.lineTo(width - 32, top + rowHeight);
+        context.stroke();
+
+        const photoSource = photoFor(person);
+        if (photoSource) {
+          const image = new Image();
+          image.src = photoSource.startsWith("data:image/")
+            ? photoSource
+            : await fetchPhotoFromUrl(photoSource);
+          await new Promise((resolve, reject) => {
+            image.onload = resolve;
+            image.onerror = () => reject(new Error(`Couldn't load ${person.name}'s profile photo for export.`));
+          });
+          const size = 58;
+          const x = 56;
+          const y = top + (rowHeight - size) / 2;
+          const scale = Math.max(size / image.naturalWidth, size / image.naturalHeight);
+          const imageWidth = image.naturalWidth * scale;
+          const imageHeight = image.naturalHeight * scale;
+          context.save();
+          context.beginPath();
+          context.arc(x + size / 2, y + size / 2, size / 2, 0, Math.PI * 2);
+          context.clip();
+          context.drawImage(image, x + (size - imageWidth) / 2, y + (size - imageHeight) / 2, imageWidth, imageHeight);
+          context.restore();
+        }
+
+        const rankX = photoSource ? 140 : 62;
+        context.fillStyle = "#d7a4ff";
+        context.font = "800 22px system-ui, sans-serif";
+        context.fillText(`#${index + 1}`, rankX, top + 56);
+        context.fillStyle = "#f5f0f7";
+        context.font = "700 24px system-ui, sans-serif";
+        context.fillText(person.name, rankX + 82, top + (person.notes ? 46 : 58), width - rankX - 130);
+        if (person.notes) {
+          context.fillStyle = "#aaa3b3";
+          context.font = "15px system-ui, sans-serif";
+          context.fillText(person.notes, rankX + 82, top + 70, width - rankX - 130);
+        }
+      }
+
+      const imageBlob = await new Promise((resolve) => canvas.toBlob(resolve, "image/png"));
+      if (!imageBlob) throw new Error("Your browser couldn't finish creating the PNG.");
+      downloadFile(imageBlob, "cosplayer-tierlist.png", "image/png");
+    }
+
+    copyListButton.addEventListener("click", async () => {
+      try {
+        const text = shareText();
+        if (navigator.clipboard && window.isSecureContext) {
+          await navigator.clipboard.writeText(text);
+        } else {
+          const temporaryInput = document.createElement("textarea");
+          temporaryInput.value = text;
+          temporaryInput.style.position = "fixed";
+          temporaryInput.style.left = "-9999px";
+          document.body.append(temporaryInput);
+          temporaryInput.select();
+          const copied = document.execCommand("copy");
+          temporaryInput.remove();
+          if (!copied) throw new Error("Clipboard access was denied.");
+        }
+        showStatus("Rankings copied. Share them wherever you like.");
+      } catch {
+        showStatus("Couldn't copy the rankings. Try downloading the text file instead.", true);
+      }
+    });
+
+    downloadListButton.addEventListener("click", () => {
+      try {
+        downloadFile(shareText(), "cosplayer-tierlist.txt", "text/plain;charset=utf-8");
+        showStatus("Your tier list was downloaded as a text file.");
+      } catch {
+        showStatus("Couldn't create the download. Please try copying the list instead.", true);
+      }
+    });
+
+    downloadImageButton.addEventListener("click", async () => {
+      try {
+        await downloadRankingImage();
+        showStatus("Your tier list image was downloaded as a PNG.");
+      } catch (error) {
+        showStatus(`Couldn't create the PNG: ${error instanceof Error ? error.message : "Please try again."}`, true);
+      }
+    });
+
+    downloadJsonButton.addEventListener("click", () => {
+      try {
+        downloadFile(backupText(), "cosplayer-tierlist.json", "application/json;charset=utf-8");
+        showStatus("Your full tier list backup was downloaded.");
+      } catch {
+        showStatus("Couldn't create the JSON backup. Please try again.", true);
+      }
+    });
+
+    importButton.addEventListener("click", () => importFileInput.click());
+
+    pasteToggleButton.addEventListener("click", () => {
+      const opening = pasteImportPanel.hidden;
+      pasteImportPanel.hidden = !opening;
+      pasteImportStatus.textContent = "";
+      if (opening) {
+        pasteImportInput.value = "";
+        pasteImportInput.focus();
+      }
+    });
+
+    pasteImportCancel.addEventListener("click", () => {
+      pasteImportPanel.hidden = true;
+      pasteImportInput.value = "";
+      pasteImportStatus.textContent = "";
+    });
+
+    importFileInput.addEventListener("change", async () => {
+      const file = importFileInput.files[0];
+      if (!file) return;
+
+      try {
+        const imported = await readImportFile(file);
+        const knownNames = new Set(cosplayers.map((person) => person.name.trim().toLowerCase()));
+        const addedPeople = [];
+        let added = 0;
+        let alreadyPresent = 0;
+        imported.forEach((person) => {
+          const key = person.name.toLowerCase();
+          if (knownNames.has(key)) {
+            alreadyPresent += 1;
+          } else {
+            cosplayers.push(person);
+            addedPeople.push(person);
+            knownNames.add(key);
+            added += 1;
+          }
+        });
+        const saved = save();
+        render();
+        if (saved) {
+          let message = `${added} new ${added === 1 ? "cosplayer" : "cosplayers"} imported; ${alreadyPresent} existing ${alreadyPresent === 1 ? "entry was" : "entries were"} kept unchanged.`;
+          let updateFailed = false;
+          if (sharedPhotosEnabled) {
+            const namesToShare = addedPeople
+              .filter((person) => !sharedCosplayerNames.has(normalizeName(person.name)))
+              .map((person) => person.name);
+            if (namesToShare.length) {
+              try {
+                await registerSharedCosplayerNames(namesToShare);
+                message += " New names are now suggested for everyone.";
+              } catch (error) {
+                updateFailed = true;
+                const detail = error instanceof Error ? error.message : "check the Supabase setup.";
+                sharedNameStatus.textContent = `Community name sync failed: ${detail}`;
+                message += ` Shared name suggestion failed: ${detail}`;
+              }
+            }
+            for (const person of addedPeople) {
+              if (!person.facebookUrl) continue;
+              try {
+                await saveSharedFacebookUrl(person.name, person.facebookUrl);
+              } catch (error) {
+                updateFailed = true;
+                message += ` Shared Facebook URL update failed for ${person.name}: ${error instanceof Error ? error.message : "check the Supabase setup."}`;
+              }
+            }
+            render();
+          }
+          showStatus(message, updateFailed);
+        }
+      } catch (error) {
+        showStatus(`Import failed: ${error instanceof Error ? error.message : "The file could not be read."}`, true);
+      } finally {
+        importFileInput.value = "";
+      }
+    });
+
+    pasteImportConfirm.addEventListener("click", async () => {
+      const text = pasteImportInput.value.trim();
+      if (!text) {
+        pasteImportStatus.textContent = "Paste some names first.";
+        pasteImportStatus.classList.add("error");
+        pasteImportInput.focus();
+        return;
+      }
+      pasteImportStatus.classList.remove("error");
+      try {
+        const fakeFile = new File([text], "paste.txt", { type: "text/plain" });
+        const imported = await readImportFile(fakeFile);
+        const knownNames = new Set(cosplayers.map((person) => person.name.trim().toLowerCase()));
+        const addedNames = [];
+        let added = 0;
+        let alreadyPresent = 0;
+        imported.forEach((person) => {
+          const key = person.name.toLowerCase();
+          if (knownNames.has(key)) {
+            alreadyPresent += 1;
+          } else {
+            cosplayers.push(person);
+            addedNames.push(person.name);
+            knownNames.add(key);
+            added += 1;
+          }
+        });
+        const saved = save();
+        render();
+        pasteImportInput.value = "";
+        pasteImportPanel.hidden = true;
+        if (saved) {
+          let message = `${added} new ${added === 1 ? "cosplayer" : "cosplayers"} imported; ${alreadyPresent} existing ${alreadyPresent === 1 ? "entry was" : "entries were"} kept unchanged.`;
+          let updateFailed = false;
+          if (sharedPhotosEnabled && addedNames.length) {
+            try {
+              await registerSharedCosplayerNames(addedNames);
+              message += " New names are now suggested for everyone.";
+            } catch (error) {
+              updateFailed = true;
+              const detail = error instanceof Error ? error.message : "check the Supabase setup.";
+              sharedNameStatus.textContent = `Community name sync failed: ${detail}`;
+              message += ` Shared name suggestion failed: ${detail}`;
+            }
+          }
+          showStatus(message, updateFailed);
+        }
+      } catch (error) {
+        pasteImportStatus.textContent = `Import failed: ${error instanceof Error ? error.message : "The text could not be read."}`;
+        pasteImportStatus.classList.add("error");
+      }
+    });
+
+    try {
+      const stored = localStorage.getItem(STORAGE_KEY);
+      if (stored) {
+        const parsed = JSON.parse(stored);
+        if (Array.isArray(parsed) && parsed.every((person) =>
+          person && typeof person.id === "string" && typeof person.name === "string"
+        )) {
+          cosplayers = parsed;
+        } else {
+          showStatus("Saved rankings weren't in the expected format, so a fresh list was started.", true);
+        }
+      }
+    } catch {
+      showStatus("Saved rankings couldn't be loaded. A fresh list was started.", true);
+    }
+
+    render();
+    loadSharedPhotoLibrary().then(() => {
+      lastSharedPhotoRefresh = Date.now();
+      schedulePhotoVoteRefresh(0);
+    });
+    loadSharedCosplayerDirectory().then(() => scheduleSharedCosplayerDirectoryRefresh());
+
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("./sw.js").catch(() => {});
+    }
+  </script>
+</body>
+</html>
