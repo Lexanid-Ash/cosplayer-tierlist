@@ -1314,7 +1314,10 @@
           showAccountStatus("Check your email to confirm the account, then sign in to finish setting up your profile.");
         }
       } catch (error) {
-        showAccountStatus(error instanceof Error ? error.message : "The account could not be created.", true);
+        const detail = error instanceof Error ? error.message : "The account could not be created.";
+        showAccountStatus(/email rate limit exceeded|rate limit.*email/i.test(detail)
+          ? "Supabase has temporarily rate-limited confirmation emails. Wait before retrying, or configure a custom SMTP provider in your Supabase project. If the account already exists, try signing in."
+          : detail, true);
       }
     });
 

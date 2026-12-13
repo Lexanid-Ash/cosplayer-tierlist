@@ -14,6 +14,8 @@ In the Supabase dashboard, open **Authentication → Providers → Email** and e
 
 Under **Authentication → URL Configuration**, set the **Site URL** to the deployed website and add its URL to the allowed redirect URLs. This lets users confirm their email and return to the site.
 
+If signup reports **email rate limit exceeded**, Supabase has temporarily throttled confirmation emails. Wait before retrying, or configure a custom SMTP provider in the project's Auth settings. Keep SMTP credentials in Supabase settings only—never in this repository.
+
 ## 3. Configure the public client key
 
 In **Project Settings → API**, copy the Project URL and public API key (the `anon` key or newer `sb_publishable_` key). Set them in `supabase-config.js`:
