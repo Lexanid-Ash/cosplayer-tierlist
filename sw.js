@@ -1,4 +1,4 @@
-const CACHE = "cosplayer-tierlist-v12";
+const CACHE = "cosplayer-tierlist-v13";
 const ASSETS = [
   "./index.html",
   "./supabase-config.js",

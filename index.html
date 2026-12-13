@@ -1249,6 +1249,7 @@
     let authSession = loadStoredAuthSession();
     let currentUser = authSession ? authSession.user : null;
     let currentProfile = null;
+    let currentUserIsModerator = false;
     let currentConversationUser = null;
     let accountRefreshTimer = 0;
     let sessionRefreshPromise = null;
@@ -1675,6 +1676,7 @@
       } catch (error) {
         persistAuthSession(null);
         currentProfile = null;
+        currentUserIsModerator = false;
         currentConversationUser = null;
         window.clearTimeout(accountRefreshTimer);
         notificationCount.textContent = "";
@@ -2219,6 +2221,7 @@
       if (authSession) await supabaseAuthRequest("/logout", {}, true);
       persistAuthSession(null);
       currentProfile = null;
+      currentUserIsModerator = false;
       currentConversationUser = null;
       pendingAvatarData = "";
       avatarFileInput.value = "";
@@ -2263,7 +2266,7 @@
         const copy = document.createElement("div");
         copy.append(text, date);
         item.append(copy);
-        if (!notification.read_at) {
+        if (!notification.read_at || notification.notification_type === "claim_request") {
           const markRead = document.createElement("button");
           markRead.type = "button";
           markRead.dataset.notificationId = notification.id;
@@ -2440,9 +2443,18 @@
 
     async function loadClaimRequests() {
       if (!currentUser) {
+        currentUserIsModerator = false;
         claimList.replaceChildren();
         return;
       }
+      const moderatorResponse = await supabaseRequest(
+        `/rest/v1/cosplayer_moderators?select=user_id&user_id=eq.${encodeURIComponent(currentUser.id)}&limit=1`,
+        { method: "GET" }
+      );
+      const moderatorRows = await moderatorResponse.json();
+      if (!Array.isArray(moderatorRows)) throw new Error("Moderator status could not be loaded.");
+      currentUserIsModerator = moderatorRows.some((row) => row.user_id === currentUser.id);
+
       const response = await supabaseRequest(
         "/rest/v1/cosplayer_claim_requests?select=id,name_key,requester_id,owner_id_at_request,status,created_at,resolved_at&order=created_at.desc&limit=100",
         { method: "GET" }
@@ -2468,8 +2480,9 @@
         copy.textContent = `${name} · ${requesterName} · ${requestState}`;
         item.append(copy);
         const canReview = request.status === "pending"
-          && request.requester_id !== currentUser.id
-          && (request.owner_id_at_request === currentUser.id || request.owner_id_at_request === null);
+          && (request.owner_id_at_request === null
+            ? currentUserIsModerator
+            : request.owner_id_at_request === currentUser.id && request.requester_id !== currentUser.id);
         if (canReview) {
           const approve = document.createElement("button");
           approve.type = "button";
