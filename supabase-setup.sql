@@ -879,7 +879,7 @@ begin
     v_user_id
   from unnest(p_display_names) as names(display_name)
   order by lower(btrim(names.display_name)), btrim(names.display_name)
-  on conflict (name_key) do nothing;
+  on conflict on constraint cosplayer_name_directory_pkey do nothing;
 
   return query
   select d.name_key, d.display_name, d.owner_id
@@ -916,7 +916,7 @@ begin
 
   insert into public.cosplayer_name_directory (name_key, display_name, owner_id)
   values (v_name_key, v_display_name, v_owner_id)
-  on conflict (name_key) do nothing;
+  on conflict on constraint cosplayer_name_directory_pkey do nothing;
   if not found then
     raise exception 'A community cosplayer with that name already exists.';
   end if;
