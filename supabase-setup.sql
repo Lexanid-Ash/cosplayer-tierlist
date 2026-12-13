@@ -599,6 +599,7 @@ $$;
 
 drop policy if exists "Anyone can add shared cosplayer photos" on storage.objects;
 drop policy if exists "Owners can remove queued cosplayer photos" on storage.objects;
+drop policy if exists "Authenticated users can upload shared cosplayer photos" on storage.objects;
 create policy "Authenticated users can upload shared cosplayer photos"
   on storage.objects for insert to authenticated
   with check (
