@@ -1,6 +1,6 @@
 # Supabase setup
 
-The tierlist and rankings stay private to each visitor's browser. Supabase stores community cosplayer names, shared photos and Facebook links, account profiles, ownership requests, notifications, and private messages.
+The tierlist and rankings stay private to each visitor's browser. Supabase stores community cosplayer names, shared photos and Facebook links, account profiles, ownership requests, mutual connections, notifications, and private messages.
 
 ## 1. Run the database setup
 
@@ -50,10 +50,12 @@ The query inserts no row if the email does not match an account. Do not make mod
 - Older entries without an owner require moderator approval to claim. Releasing ownership returns an entry to the unowned state.
 - Removing an owned community entry deletes its shared name, Facebook link, photo records, proposals, votes, and related notifications. Any copy in another visitor's private ranking remains in that visitor's browser.
 - A non-owner's proposed photo change starts a five-minute vote. One vote is allowed per signed-in account; ties and no votes keep the current photo. The owner and proposer receive a notification when the vote starts or ends.
+- Owners can lock or unlock community photo proposals and votes from their community-entry controls; owners can still replace their own photo. Moderators can skip an active face-off to end it early using the current vote leader. Ties and no votes keep the current photo.
 - Account profile pictures are independent of cosplayer photos. Public profiles support profile search and in-site private messages.
+- Each completed account profile has a downloadable QR code. When another signed-in member scans it, both accounts are connected immediately and appear in each other's mutuals list. Scanning while signed out keeps the connection link through sign-in.
 
 Community names and public profiles can be viewed by visitors. Use the account screens to manage claims, transfers, messages, and notifications. Supabase Auth remains the authority for account sign-in; do not share passwords or private project keys.
 
 ## Publish
 
-Commit and push the website, `supabase-config.js`, `supabase-setup.sql`, and service-worker changes to the branch configured for GitHub Pages. Wait for the Pages deployment to finish, then open the deployed URL and test account signup, sign-in, profile saving, ownership, and shared photo behavior.
+Commit and push the website, `qrcode-generator.js` and its `qrcode-generator.LICENSE`, `supabase-config.js`, `supabase-setup.sql`, and service-worker changes to the branch configured for GitHub Pages. Wait for the Pages deployment to finish, then open the deployed URL and test account signup, sign-in, profile saving, QR mutual connections, ownership, and shared photo behavior.

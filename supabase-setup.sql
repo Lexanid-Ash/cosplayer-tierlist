@@ -456,6 +456,14 @@ create table if not exists public.cosplayer_profiles (
   updated_at timestamptz not null default now()
 );
 
+create table if not exists public.cosplayer_mutuals (
+  user_a uuid not null references auth.users(id) on delete cascade,
+  user_b uuid not null references auth.users(id) on delete cascade,
+  created_at timestamptz not null default now(),
+  primary key (user_a, user_b),
+  check (user_a < user_b)
+);
+
 alter table public.cosplayer_name_directory
   add column if not exists owner_id uuid;
 alter table public.cosplayer_name_directory
@@ -463,6 +471,8 @@ alter table public.cosplayer_name_directory
 alter table public.cosplayer_name_directory
   add constraint cosplayer_name_directory_owner_id_fkey
   foreign key (owner_id) references auth.users(id) on delete set null;
+alter table public.cosplayer_name_directory
+  add column if not exists photo_changes_locked boolean not null default false;
 
 alter table public.cosplayer_photos
   drop constraint if exists cosplayer_photos_name_key_fkey;
@@ -519,7 +529,7 @@ create table if not exists public.cosplayer_notifications (
   actor_id uuid references auth.users(id) on delete set null,
   notification_type text not null check (notification_type in (
     'photo_vote_started', 'photo_vote_result', 'claim_request',
-    'claim_decision', 'new_message'
+    'claim_decision', 'new_message', 'new_mutual'
   )),
   name_key text,
   proposal_id uuid references public.cosplayer_photo_proposals(id) on delete set null,
@@ -528,6 +538,15 @@ create table if not exists public.cosplayer_notifications (
   created_at timestamptz not null default now(),
   read_at timestamptz
 );
+
+alter table public.cosplayer_notifications
+  drop constraint if exists cosplayer_notifications_notification_type_check;
+alter table public.cosplayer_notifications
+  add constraint cosplayer_notifications_notification_type_check
+  check (notification_type in (
+    'photo_vote_started', 'photo_vote_result', 'claim_request',
+    'claim_decision', 'new_message', 'new_mutual'
+  ));
 
 create index if not exists cosplayer_notifications_unread_idx
   on public.cosplayer_notifications (recipient_id, created_at desc)
@@ -555,6 +574,7 @@ create table if not exists public.cosplayer_asset_cleanup (
 );
 
 alter table public.cosplayer_profiles enable row level security;
+alter table public.cosplayer_mutuals enable row level security;
 alter table public.cosplayer_moderators enable row level security;
 alter table public.cosplayer_claim_requests enable row level security;
 alter table public.cosplayer_notifications enable row level security;
@@ -563,6 +583,9 @@ alter table public.cosplayer_asset_cleanup enable row level security;
 
 revoke all on public.cosplayer_profiles from public, anon, authenticated;
 grant select on public.cosplayer_profiles to anon, authenticated;
+
+revoke all on public.cosplayer_mutuals from public, anon, authenticated;
+grant select on public.cosplayer_mutuals to authenticated;
 
 revoke all on public.cosplayer_moderators from public, anon, authenticated;
 grant select (user_id) on public.cosplayer_moderators to authenticated;
@@ -648,6 +671,11 @@ drop policy if exists "Anyone can view profiles" on public.cosplayer_profiles;
 create policy "Anyone can view profiles"
   on public.cosplayer_profiles for select to anon, authenticated
   using (true);
+
+drop policy if exists "Members can view their mutual connections" on public.cosplayer_mutuals;
+create policy "Members can view their mutual connections"
+  on public.cosplayer_mutuals for select to authenticated
+  using (user_a = auth.uid() or user_b = auth.uid());
 
 drop policy if exists "Users can view their moderator status" on public.cosplayer_moderators;
 create policy "Users can view their moderator status"
@@ -735,6 +763,86 @@ begin
       avatar_path = excluded.avatar_path,
       updated_at = clock_timestamp();
 end;
+$$;
+
+create or replace function public.connect_cosplayer_mutual(p_target_user_id uuid)
+returns boolean
+language plpgsql
+security definer
+set search_path = public, pg_temp
+as $$
+declare
+  v_user_id uuid := auth.uid();
+  v_display_name text;
+  v_rows integer;
+begin
+  if v_user_id is null then
+    raise exception 'Sign in to connect as mutuals.';
+  end if;
+  if p_target_user_id is null or p_target_user_id = v_user_id then
+    raise exception 'That QR code cannot connect you to this account.';
+  end if;
+
+  select p.display_name into v_display_name
+  from public.cosplayer_profiles p
+  where p.user_id = v_user_id;
+  if not found then
+    raise exception 'Finish setting up your profile before connecting as mutuals.';
+  end if;
+  if not exists (
+    select 1 from public.cosplayer_profiles p
+    where p.user_id = p_target_user_id
+  ) then
+    raise exception 'The QR code owner profile could not be found.';
+  end if;
+
+  if v_user_id < p_target_user_id then
+    insert into public.cosplayer_mutuals (user_a, user_b)
+    values (v_user_id, p_target_user_id)
+    on conflict do nothing;
+  else
+    insert into public.cosplayer_mutuals (user_a, user_b)
+    values (p_target_user_id, v_user_id)
+    on conflict do nothing;
+  end if;
+  get diagnostics v_rows = row_count;
+
+  if v_rows > 0 then
+    insert into public.cosplayer_notifications (
+      recipient_id, actor_id, notification_type, message
+    )
+    values (
+      p_target_user_id,
+      v_user_id,
+      'new_mutual',
+      'You are now mutuals with ' || v_display_name || '.'
+    );
+  end if;
+  return v_rows > 0;
+end;
+$$;
+
+create or replace function public.get_cosplayer_mutuals()
+returns table (
+  user_id uuid,
+  username text,
+  display_name text,
+  bio text,
+  avatar_path text,
+  created_at timestamptz
+)
+language sql
+stable
+security definer
+set search_path = public, pg_temp
+as $$
+  select p.user_id, p.username, p.display_name, p.bio, p.avatar_path, m.created_at
+  from public.cosplayer_mutuals m
+  join public.cosplayer_profiles p
+    on p.user_id = case when m.user_a = auth.uid() then m.user_b else m.user_a end
+  where auth.uid() is not null
+    and (m.user_a = auth.uid() or m.user_b = auth.uid())
+  order by m.created_at desc;
 $$;
 
 create or replace function public.register_cosplayer_names(p_display_names text[])
@@ -927,6 +1035,37 @@ begin
       photo_path = excluded.photo_path;
 
   return v_old_path;
+end;
+$$;
+
+create or replace function public.set_cosplayer_photo_lock(
+  p_name_key text,
+  p_locked boolean
+)
+returns boolean
+language plpgsql
+security definer
+set search_path = public, pg_temp
+as $$
+declare
+  v_locked boolean;
+begin
+  if auth.uid() is null then
+    raise exception 'Sign in to change community photo lock settings.';
+  end if;
+  if p_locked is null then
+    raise exception 'Choose whether community photo changes should be locked.';
+  end if;
+
+  update public.cosplayer_name_directory
+  set photo_changes_locked = p_locked
+  where name_key = p_name_key
+    and owner_id = auth.uid()
+  returning photo_changes_locked into v_locked;
+  if not found then
+    raise exception 'Only the cosplayer owner can change this photo lock.';
+  end if;
+  return v_locked;
 end;
 $$;
 
@@ -1139,7 +1278,8 @@ begin
 
   if p_approve then
     update public.cosplayer_name_directory
-    set owner_id = v_request.requester_id
+    set owner_id = v_request.requester_id,
+        photo_changes_locked = false
     where name_key = v_request.name_key;
   end if;
 
@@ -1164,7 +1304,8 @@ set search_path = public, pg_temp
 as $$
 begin
   update public.cosplayer_name_directory
-  set owner_id = null
+  set owner_id = null,
+      photo_changes_locked = false
   where name_key = p_name_key and owner_id = auth.uid();
   if not found then
     raise exception 'Only the current owner can release this cosplayer.';
@@ -1266,6 +1407,14 @@ begin
   if not found or v_proposal.status <> 'pending' or v_proposal.expires_at <= clock_timestamp() then
     raise exception 'This photo vote has already ended.';
   end if;
+  if exists (
+    select 1
+    from public.cosplayer_name_directory d
+    where d.name_key = v_proposal.name_key
+      and d.photo_changes_locked
+  ) then
+    raise exception 'The owner locked community photo changes for this cosplayer.';
+  end if;
 
   insert into public.cosplayer_photo_votes (proposal_id, voter_id, choice)
   values (p_proposal_id, auth.uid(), p_choice)
@@ -1298,6 +1447,7 @@ declare
   v_active public.cosplayer_photo_proposals%rowtype;
   v_owner_id uuid;
   v_display_name text;
+  v_photo_locked boolean;
   v_expired record;
   v_new_id uuid;
   v_expires_at timestamptz;
@@ -1312,14 +1462,19 @@ begin
     raise exception 'The proposed photo path is invalid.';
   end if;
 
-  select d.owner_id, d.display_name into v_owner_id, v_display_name
+  select d.owner_id, d.display_name, d.photo_changes_locked
+  into v_owner_id, v_display_name, v_photo_locked
   from public.cosplayer_name_directory d
-  where d.name_key = p_name_key;
+  where d.name_key = p_name_key
+  for update;
   if not found then
     raise exception 'That community cosplayer could not be found.';
   end if;
   if v_owner_id = auth.uid() then
     raise exception 'Owners can replace their own photo directly.';
+  end if;
+  if v_photo_locked then
+    raise exception 'The owner locked community photo changes for this cosplayer.';
   end if;
 
   select * into v_photo
@@ -1392,7 +1547,10 @@ begin
 end;
 $$;
 
-create or replace function public.finish_cosplayer_photo_vote(p_proposal_id uuid)
+create or replace function public.resolve_cosplayer_photo_vote(
+  p_proposal_id uuid,
+  p_moderator_skip boolean
+)
 returns table (
   proposal_id uuid,
   vote_status text,
@@ -1412,16 +1570,27 @@ declare
   v_has_photo boolean;
   v_was_pending boolean;
   v_owner_id uuid;
+  v_photo_locked boolean;
   v_result_message text;
 begin
+  if p_moderator_skip and not exists (
+    select 1
+    from public.cosplayer_moderators m
+    where m.user_id = auth.uid()
+  ) then
+    raise exception 'Only moderators can skip an active photo vote.';
+  end if;
+
   select * into v_proposal
   from public.cosplayer_photo_proposals
   where id = p_proposal_id;
   if not found then return; end if;
 
-  select owner_id into v_owner_id
-  from public.cosplayer_name_directory
-  where name_key = v_proposal.name_key;
+  select d.owner_id, d.photo_changes_locked
+  into v_owner_id, v_photo_locked
+  from public.cosplayer_name_directory d
+  where d.name_key = v_proposal.name_key
+  for update;
   v_was_pending := v_proposal.status = 'pending';
 
   select * into v_photo
@@ -1444,11 +1613,14 @@ begin
   where cosplayer_photo_votes.proposal_id = p_proposal_id;
 
   if v_proposal.status = 'pending' then
-    if v_proposal.expires_at > clock_timestamp() then
+    if v_proposal.expires_at > clock_timestamp() and not p_moderator_skip then
       raise exception 'This photo vote is still open.';
     elsif not v_has_photo or v_photo.photo_path <> v_proposal.current_photo_path then
       update public.cosplayer_photo_proposals set status = 'stale' where id = p_proposal_id;
       v_proposal.status := 'stale';
+    elsif coalesce(v_photo_locked, false) and not p_moderator_skip then
+      update public.cosplayer_photo_proposals set status = 'rejected' where id = p_proposal_id;
+      v_proposal.status := 'rejected';
     elsif v_proposed_votes > v_current_votes then
       update public.cosplayer_photos
       set photo_path = v_proposal.proposed_photo_path
@@ -1480,6 +1652,47 @@ begin
 
   return query
   select v_proposal.id, v_proposal.status, v_photo.photo_path, v_current_votes, v_proposed_votes;
+end;
+$$;
+
+revoke all on function public.resolve_cosplayer_photo_vote(uuid, boolean) from public, anon, authenticated;
+
+create or replace function public.finish_cosplayer_photo_vote(p_proposal_id uuid)
+returns table (
+  proposal_id uuid,
+  vote_status text,
+  current_photo_path text,
+  current_votes bigint,
+  proposed_votes bigint
+)
+language sql
+security definer
+set search_path = public, pg_temp
+as $$
+  select * from public.resolve_cosplayer_photo_vote(p_proposal_id, false);
+$$;
+
+create or replace function public.skip_cosplayer_photo_vote(p_proposal_id uuid)
+returns table (
+  proposal_id uuid,
+  vote_status text,
+  current_photo_path text,
+  current_votes bigint,
+  proposed_votes bigint
+)
+language plpgsql
+security definer
+set search_path = public, pg_temp
+as $$
+begin
+  if auth.uid() is null or not exists (
+    select 1
+    from public.cosplayer_moderators m
+    where m.user_id = auth.uid()
+  ) then
+    raise exception 'Only moderators can skip an active photo vote.';
+  end if;
+  return query select * from public.resolve_cosplayer_photo_vote(p_proposal_id, true);
 end;
 $$;
 
@@ -1520,10 +1733,13 @@ grant select (
 
 revoke all on function public.can_delete_cosplayer_photo_asset(text) from public, anon, authenticated;
 revoke all on function public.save_my_profile(text, text, text, text) from public, anon, authenticated;
+revoke all on function public.connect_cosplayer_mutual(uuid) from public, anon, authenticated;
+revoke all on function public.get_cosplayer_mutuals() from public, anon, authenticated;
 revoke all on function public.register_cosplayer_names(text[]) from public, anon, authenticated;
 revoke all on function public.set_cosplayer_facebook_url(text, text, text) from public, anon, authenticated;
 revoke all on function public.rename_owned_cosplayer(text, text) from public, anon, authenticated;
 revoke all on function public.set_cosplayer_photo(text, text, text) from public, anon, authenticated;
+revoke all on function public.set_cosplayer_photo_lock(text, boolean) from public, anon, authenticated;
 revoke all on function public.get_my_photo_cleanup_paths() from public, anon, authenticated;
 revoke all on function public.complete_my_photo_cleanup() from public, anon, authenticated;
 revoke all on function public.get_owned_cosplayer_photo_paths(text) from public, anon, authenticated;
@@ -1537,14 +1753,18 @@ revoke all on function public.get_cosplayer_photo_vote_summary(uuid) from public
 revoke all on function public.cast_cosplayer_photo_vote(uuid, text) from public, anon, authenticated;
 revoke all on function public.start_cosplayer_photo_vote(text, text) from public, anon, authenticated;
 revoke all on function public.finish_cosplayer_photo_vote(uuid) from public, anon, authenticated;
+revoke all on function public.skip_cosplayer_photo_vote(uuid) from public, anon, authenticated;
 revoke all on function public.search_cosplayer_profiles(text) from public, anon, authenticated;
 
 grant execute on function public.can_delete_cosplayer_photo_asset(text) to authenticated;
 grant execute on function public.save_my_profile(text, text, text, text) to authenticated;
+grant execute on function public.connect_cosplayer_mutual(uuid) to authenticated;
+grant execute on function public.get_cosplayer_mutuals() to authenticated;
 grant execute on function public.register_cosplayer_names(text[]) to authenticated;
 grant execute on function public.set_cosplayer_facebook_url(text, text, text) to authenticated;
 grant execute on function public.rename_owned_cosplayer(text, text) to authenticated;
 grant execute on function public.set_cosplayer_photo(text, text, text) to authenticated;
+grant execute on function public.set_cosplayer_photo_lock(text, boolean) to authenticated;
 grant execute on function public.get_my_photo_cleanup_paths() to authenticated;
 grant execute on function public.complete_my_photo_cleanup() to authenticated;
 grant execute on function public.get_owned_cosplayer_photo_paths(text) to authenticated;
@@ -1558,4 +1778,5 @@ grant execute on function public.get_cosplayer_photo_vote_summary(uuid) to anon,
 grant execute on function public.cast_cosplayer_photo_vote(uuid, text) to authenticated;
 grant execute on function public.start_cosplayer_photo_vote(text, text) to authenticated;
 grant execute on function public.finish_cosplayer_photo_vote(uuid) to anon, authenticated;
+grant execute on function public.skip_cosplayer_photo_vote(uuid) to authenticated;
 grant execute on function public.search_cosplayer_profiles(text) to anon, authenticated;

@@ -1,6 +1,7 @@
-const CACHE = "cosplayer-tierlist-v13";
+const CACHE = "cosplayer-tierlist-v17";
 const ASSETS = [
   "./index.html",
+  "./qrcode-generator.js",
   "./supabase-config.js",
   "./manifest.json",
   "./sw.js",

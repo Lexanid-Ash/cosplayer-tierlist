@@ -1,11 +1,11 @@
 {
-  "name": "Cosplayer Tierlist",
-  "short_name": "Tierlist",
-  "description": "Your personal cosplayer ranking list.",
+  "name": "Cosplay Ranking",
+  "short_name": "Cosplay Ranking",
+  "description": "Rank your favorite cosplayers and discover community profiles.",
   "start_url": "/cosplayer-tierlist/index.html",
   "display": "standalone",
-  "background_color": "#111015",
-  "theme_color": "#16151b",
+  "background_color": "#100d15",
+  "theme_color": "#120e18",
   "icons": [
     {
       "src": "icons/icon-192.png",
