@@ -358,6 +358,95 @@
       font-size: .85rem;
     }
 
+    .panel-heading-actions {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    .create-cosplayer-dialog {
+      width: min(620px, calc(100vw - 32px));
+      max-height: calc(100vh - 32px);
+      overflow-y: auto;
+      padding: 0;
+      border: 1px solid #705389;
+      border-radius: 18px;
+      background: #191520;
+      color: var(--text);
+      box-shadow: 0 24px 80px #000b;
+    }
+
+    .create-cosplayer-dialog::backdrop {
+      background: #08050dcc;
+      backdrop-filter: blur(5px);
+    }
+
+    .create-cosplayer-dialog form {
+      display: grid;
+      gap: 14px;
+      padding: 22px;
+    }
+
+    .create-cosplayer-heading {
+      display: flex;
+      align-items: start;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 2px;
+    }
+
+    .create-cosplayer-heading p {
+      margin: 4px 0 0;
+      color: var(--muted);
+      font-size: .84rem;
+    }
+
+    .create-cosplayer-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 120px;
+      gap: 12px;
+    }
+
+    .create-cosplayer-photo {
+      display: grid;
+      grid-template-columns: 112px minmax(0, 1fr);
+      align-items: start;
+      gap: 12px;
+    }
+
+    .create-cosplayer-preview {
+      width: 112px;
+      height: 112px;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: #120f18;
+      object-fit: cover;
+    }
+
+    #create-cosplayer-crop {
+      width: 112px;
+      height: 112px;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: #120f18;
+      cursor: grab;
+      touch-action: none;
+    }
+    #create-cosplayer-crop.is-dragging { cursor: grabbing; }
+
+    .create-cosplayer-photo-controls {
+      display: grid;
+      gap: 8px;
+    }
+
+    .create-cosplayer-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 4px;
+    }
+
     .shared-name-status { margin-top: 5px; }
 
     .add-form {
@@ -1075,6 +1164,9 @@
       .add-form button { grid-column: 1 / -1; }
       .panel-heading { display: block; }
       .panel-heading p { margin-top: 4px; }
+      .panel-heading-actions { justify-content: flex-start; margin-top: 12px; }
+      .create-cosplayer-grid { grid-template-columns: 1fr; }
+      .create-cosplayer-photo { grid-template-columns: 112px minmax(0, 1fr); }
       .list-tools { grid-template-columns: 1fr; padding: 14px; }
       .list-tools label { max-width: none; }
       .share-actions button { flex: 1; }
@@ -1259,8 +1351,13 @@
 
     <section class="add-panel" aria-labelledby="add-heading">
       <div class="panel-heading">
-        <h2 id="add-heading">Add a cosplayer</h2>
-        <p>Pick a name and their place in the list.</p>
+        <div>
+          <h2 id="add-heading">Add a cosplayer</h2>
+          <p>Pick a name and their place in the list.</p>
+        </div>
+        <div class="panel-heading-actions">
+          <button type="button" id="create-cosplayer-open">Create New Cosplayer</button>
+        </div>
       </div>
       <form class="add-form" id="add-form">
         <label for="name-input">Cosplayer name
@@ -1284,6 +1381,48 @@
       <p class="helper shared-name-status" id="shared-name-status" role="status" aria-live="polite">Community cosplayer names are loading…</p>
       <p class="status" id="status" role="status" aria-live="polite"></p>
     </section>
+
+    <dialog class="create-cosplayer-dialog" id="create-cosplayer-dialog" aria-labelledby="create-cosplayer-heading">
+      <form id="create-cosplayer-form">
+        <div class="create-cosplayer-heading">
+          <div>
+            <h2 id="create-cosplayer-heading">Create New Cosplayer</h2>
+            <p id="create-cosplayer-help">Create a public profile. Signed-in creators claim it and share its photo; notes stay in your private ranking.</p>
+          </div>
+          <button type="button" class="btn-ghost" id="create-cosplayer-close" aria-label="Close">Close</button>
+        </div>
+        <div class="create-cosplayer-grid">
+          <label for="create-cosplayer-name">Cosplayer name
+            <input id="create-cosplayer-name" name="name" maxlength="80" autocomplete="off" required>
+          </label>
+          <label for="create-cosplayer-place">Place
+            <input id="create-cosplayer-place" name="place" type="number" min="1" value="1" required>
+          </label>
+        </div>
+        <div class="create-cosplayer-photo">
+          <img class="create-cosplayer-preview" id="create-cosplayer-preview" alt="New cosplayer photo preview" hidden>
+          <div class="create-cosplayer-photo-controls">
+            <label for="create-cosplayer-photo">Profile photo (optional)</label>
+            <input id="create-cosplayer-photo" name="photo" type="file" accept="image/*">
+            <canvas id="create-cosplayer-crop" width="256" height="256" hidden aria-label="Photo crop preview"></canvas>
+            <label>Zoom
+              <input id="create-cosplayer-zoom" type="range" min="1" max="3" step="0.01" value="1">
+            </label>
+          </div>
+        </div>
+        <label for="create-cosplayer-facebook">Facebook or profile link (optional)
+          <input id="create-cosplayer-facebook" name="facebookUrl" type="url" maxlength="2048" placeholder="https://www.facebook.com/...">
+        </label>
+        <label for="create-cosplayer-notes">Notes (optional)
+          <textarea id="create-cosplayer-notes" name="notes" maxlength="500" rows="3" placeholder="What makes this cosplayer stand out?"></textarea>
+        </label>
+        <p class="helper" id="create-cosplayer-status" role="status" aria-live="polite"></p>
+        <div class="create-cosplayer-actions">
+          <button type="button" class="btn-ghost" id="create-cosplayer-cancel">Cancel</button>
+          <button type="submit">Create Cosplayer</button>
+        </div>
+      </form>
+    </dialog>
 
     <div class="workspace-grid">
     <section class="list-panel" aria-labelledby="list-heading">
@@ -1399,6 +1538,21 @@
     const sharedNameStatus = document.querySelector("#shared-name-status");
     const sharedPhotoStatus = document.querySelector("#shared-photo-status");
     const sharedFacebookStatus = document.querySelector("#shared-facebook-status");
+    const createCosplayerOpen = document.querySelector("#create-cosplayer-open");
+    const createCosplayerDialog = document.querySelector("#create-cosplayer-dialog");
+    const createCosplayerForm = document.querySelector("#create-cosplayer-form");
+    const createCosplayerClose = document.querySelector("#create-cosplayer-close");
+    const createCosplayerCancel = document.querySelector("#create-cosplayer-cancel");
+    const createCosplayerName = document.querySelector("#create-cosplayer-name");
+    const createCosplayerPlace = document.querySelector("#create-cosplayer-place");
+    const createCosplayerPhoto = document.querySelector("#create-cosplayer-photo");
+    const createCosplayerPreview = document.querySelector("#create-cosplayer-preview");
+    const createCosplayerCrop = document.querySelector("#create-cosplayer-crop");
+    const createCosplayerZoom = document.querySelector("#create-cosplayer-zoom");
+    const createCosplayerFacebook = document.querySelector("#create-cosplayer-facebook");
+    const createCosplayerNotes = document.querySelector("#create-cosplayer-notes");
+    const createCosplayerStatus = document.querySelector("#create-cosplayer-status");
+    const createCosplayerHelp = document.querySelector("#create-cosplayer-help");
     const photoVotePanel = document.querySelector("#photo-vote-panel");
     const accountState = document.querySelector("#account-state");
     const accountPanel = document.querySelector("#account-panel");
@@ -2027,6 +2181,7 @@
       const values = [...uniqueNames.values()];
       if (!values.length) return;
 
+      const registeredNames = [];
       for (let offset = 0; offset < values.length; offset += 100) {
         const batch = values.slice(offset, offset + 100);
         const response = await supabaseRequest("/rest/v1/rpc/register_cosplayer_names", {
@@ -2044,11 +2199,13 @@
           }
           sharedCosplayerNames.set(row.name_key, row.display_name);
           if (row.owner_id) sharedCosplayerOwners.set(row.name_key, row.owner_id);
+          registeredNames.push(row);
         });
       }
 
       sharedNameStatus.textContent = `Community name suggestions connected. ${sharedCosplayerNames.size} names available.`;
       refreshExistingCosplayerSuggestions();
+      return registeredNames;
     }
 
     async function loadSharedCosplayerDirectory() {
@@ -4094,6 +4251,260 @@
         ? `Showing ${visibleCount} of ${cosplayers.length} ${cosplayers.length === 1 ? "cosplayer" : "cosplayers"}.`
         : "";
     }
+
+    const createPhotoState = {
+      canvas: createCosplayerCrop,
+      cropEditor: createCosplayerCrop,
+      preview: createCosplayerPreview,
+      zoomInput: createCosplayerZoom,
+      image: null,
+      zoom: 1,
+      offsetX: 0,
+      offsetY: 0,
+      croppedPhoto: "",
+      loadId: 0,
+      savedPhoto: "",
+      drag: null
+    };
+
+    function closeCreateCosplayerDialog() {
+      createPhotoState.loadId += 1;
+      createPhotoState.image = null;
+      createPhotoState.zoom = 1;
+      createPhotoState.offsetX = 0;
+      createPhotoState.offsetY = 0;
+      createPhotoState.croppedPhoto = "";
+      createPhotoState.savedPhoto = "";
+      createPhotoState.drag = null;
+      createCosplayerZoom.value = "1";
+      createCosplayerCrop.classList.remove("is-dragging");
+      createCosplayerCrop.hidden = true;
+      createCosplayerPreview.hidden = true;
+      createCosplayerPreview.removeAttribute("src");
+      if (createCosplayerDialog.open) createCosplayerDialog.close();
+    }
+
+    createCosplayerOpen.addEventListener("click", () => {
+      closeCreateCosplayerDialog();
+      createCosplayerPlace.value = String(cosplayers.length + 1);
+      createCosplayerPlace.max = String(cosplayers.length + 1);
+      createCosplayerName.value = "";
+      createCosplayerPhoto.value = "";
+      createCosplayerPreview.hidden = true;
+      createCosplayerCrop.hidden = true;
+      createCosplayerFacebook.value = "";
+      createCosplayerNotes.value = "";
+      createCosplayerStatus.textContent = "";
+      createCosplayerStatus.classList.remove("error");
+      createCosplayerHelp.textContent = sharedPhotosEnabled && currentUser
+        ? "Signed in. The public entry and profile link will be claimed by you immediately. Its photo is shared; notes stay in your ranking."
+        : sharedPhotosEnabled
+          ? "Create a public, unowned entry and profile link. Sign in to claim it and publish its photo; notes stay in your ranking."
+          : "Add this to your ranking. Connect to the community service to publish a profile and claim it.";
+      if (typeof createCosplayerDialog.showModal === "function") {
+        createCosplayerDialog.showModal();
+        createCosplayerName.focus();
+      }
+    });
+
+    createCosplayerClose.addEventListener("click", closeCreateCosplayerDialog);
+    createCosplayerCancel.addEventListener("click", closeCreateCosplayerDialog);
+    createCosplayerDialog.addEventListener("click", (event) => {
+      if (event.target === createCosplayerDialog) closeCreateCosplayerDialog();
+    });
+
+    createCosplayerPhoto.addEventListener("change", async () => {
+      const file = createCosplayerPhoto.files[0];
+      if (!file) return;
+      const expectedLoadId = createPhotoState.loadId + 1;
+      try {
+        await preparePhotoCrop(file, createPhotoState);
+        if (createPhotoState.loadId !== expectedLoadId) return;
+      } catch (error) {
+        if (createPhotoState.loadId !== expectedLoadId) return;
+        createPhotoState.image = null;
+        createPhotoState.croppedPhoto = "";
+        createCosplayerCrop.hidden = true;
+        createCosplayerPhoto.value = "";
+        createCosplayerPreview.hidden = true;
+        createCosplayerStatus.textContent = `Photo preview failed: ${error instanceof Error ? error.message : "The image couldn't be processed."}`;
+        createCosplayerStatus.classList.add("error");
+      }
+    });
+
+    createCosplayerZoom.addEventListener("input", () => {
+      createPhotoState.zoom = Number(createCosplayerZoom.value);
+      try {
+        drawPhotoCrop(createPhotoState);
+      } catch (error) {
+        createCosplayerStatus.textContent = `Photo preview failed: ${error instanceof Error ? error.message : "The image couldn't be processed."}`;
+        createCosplayerStatus.classList.add("error");
+      }
+    });
+
+    createCosplayerCrop.addEventListener("pointerdown", (event) => {
+      if (!createPhotoState.image) return;
+      createPhotoState.drag = {
+        pointerId: event.pointerId,
+        x: event.clientX,
+        y: event.clientY,
+        offsetX: createPhotoState.offsetX,
+        offsetY: createPhotoState.offsetY
+      };
+      createCosplayerCrop.setPointerCapture(event.pointerId);
+      createCosplayerCrop.classList.add("is-dragging");
+    });
+
+    createCosplayerCrop.addEventListener("pointermove", (event) => {
+      if (!createPhotoState.drag || createPhotoState.drag.pointerId !== event.pointerId) return;
+      const rect = createCosplayerCrop.getBoundingClientRect();
+      createPhotoState.offsetX = createPhotoState.drag.offsetX
+        + (event.clientX - createPhotoState.drag.x) * createCosplayerCrop.width / rect.width;
+      createPhotoState.offsetY = createPhotoState.drag.offsetY
+        + (event.clientY - createPhotoState.drag.y) * createCosplayerCrop.height / rect.height;
+      try {
+        drawPhotoCrop(createPhotoState);
+      } catch (error) {
+        createCosplayerStatus.textContent = `Photo preview failed: ${error instanceof Error ? error.message : "The image couldn't be processed."}`;
+        createCosplayerStatus.classList.add("error");
+      }
+    });
+
+    const stopCreatePhotoDrag = (event) => {
+      if (!createPhotoState.drag || createPhotoState.drag.pointerId !== event.pointerId) return;
+      createPhotoState.drag = null;
+      createCosplayerCrop.classList.remove("is-dragging");
+    };
+    createCosplayerCrop.addEventListener("pointerup", stopCreatePhotoDrag);
+    createCosplayerCrop.addEventListener("pointercancel", stopCreatePhotoDrag);
+
+    createCosplayerForm.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const name = createCosplayerName.value.trim();
+      const place = Number(createCosplayerPlace.value);
+      const facebookUrl = createCosplayerFacebook.value.trim();
+      const notes = createCosplayerNotes.value.trim();
+
+      if (!name || name.length > 80) {
+        createCosplayerStatus.textContent = "Enter a cosplayer name between 1 and 80 characters.";
+        createCosplayerStatus.classList.add("error");
+        createCosplayerName.focus();
+        return;
+      }
+      if (!Number.isInteger(place) || place < 1 || place > cosplayers.length + 1) {
+        createCosplayerStatus.textContent = `Choose a place between 1 and ${cosplayers.length + 1}.`;
+        createCosplayerStatus.classList.add("error");
+        createCosplayerPlace.focus();
+        return;
+      }
+      const duplicate = cosplayers.find((person) => normalizeName(person.name) === normalizeName(name));
+      if (duplicate) {
+        createCosplayerStatus.textContent = `${duplicate.name} is already in this tierlist.`;
+        createCosplayerStatus.classList.add("error");
+        createCosplayerName.focus();
+        return;
+      }
+      if (sharedCosplayerNames.has(normalizeName(name))) {
+        createCosplayerStatus.textContent = "This community cosplayer already exists. Use Add a Cosplayer to add or claim their entry.";
+        createCosplayerStatus.classList.add("error");
+        return;
+      }
+      if (facebookUrl && !safeHttpUrl(facebookUrl)) {
+        createCosplayerStatus.textContent = "Enter a valid HTTP or HTTPS profile link.";
+        createCosplayerStatus.classList.add("error");
+        createCosplayerFacebook.focus();
+        return;
+      }
+
+      const submitButton = createCosplayerForm.querySelector('button[type="submit"]');
+      submitButton.disabled = true;
+      const canCreateShared = sharedPhotosEnabled;
+      createCosplayerStatus.textContent = canCreateShared
+        ? currentUser ? "Creating the shared entry and claiming it for you…" : "Creating the public community entry…"
+        : "Saving this cosplayer to your ranking…";
+      createCosplayerStatus.classList.remove("error");
+
+      const photo = createPhotoState.croppedPhoto || "";
+      const person = {
+        id: `${Date.now()}-${Math.random()}`,
+        name,
+        ...(photo ? { photo } : {}),
+        ...(facebookUrl ? { facebookUrl: safeHttpUrl(facebookUrl) } : {}),
+        ...(notes ? { notes } : {})
+      };
+      cosplayers.splice(place - 1, 0, person);
+      const saved = save();
+      render();
+
+      if (!saved) {
+        createCosplayerStatus.textContent = "The cosplayer was added for this session, but your browser couldn't save the ranking.";
+        createCosplayerStatus.classList.add("error");
+        submitButton.disabled = false;
+        return;
+      }
+
+      let resultMessage = `${name} was added to your ranking at #${place}.`;
+      const sharedErrors = [];
+      try {
+        if (canCreateShared) {
+          const response = await supabaseRequest("/rest/v1/rpc/create_cosplayer_profile", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              p_display_name: name,
+              p_facebook_url: safeHttpUrl(facebookUrl)
+            })
+          });
+          const rows = await response.json();
+          const entry = Array.isArray(rows) ? rows[0] : null;
+          if (!entry
+            || entry.name_key !== normalizeName(name)
+            || typeof entry.display_name !== "string"
+            || (entry.owner_id !== null && typeof entry.owner_id !== "string")
+            || entry.owner_id !== (currentUser ? currentUser.id : null)) {
+            throw new Error("The community service returned an invalid new profile.");
+          }
+
+          sharedCosplayerNames.set(entry.name_key, entry.display_name);
+          if (entry.owner_id) sharedCosplayerOwners.set(entry.name_key, entry.owner_id);
+          else sharedCosplayerOwners.delete(entry.name_key);
+          if (facebookUrl) sharedFacebookUrls.set(entry.name_key, safeHttpUrl(facebookUrl));
+
+          resultMessage = currentUser
+            ? `${name} was created and claimed by you at #${place}.`
+            : `${name} was created as a public, unowned community profile at #${place}.`;
+          if (photo && currentUser) {
+            try {
+              await addSharedPhoto(name, photo);
+            } catch (error) {
+              sharedErrors.push(`photo: ${error instanceof Error ? error.message : "save failed"}`);
+            }
+          }
+          if (photo && !currentUser) {
+            resultMessage += " The photo is saved only in your ranking; sign in to share it.";
+          }
+          try {
+            await Promise.all([loadSharedCosplayerDirectory(), loadSharedPhotoLibrary(), refreshOwnershipPanel()]);
+          } catch (error) {
+            sharedErrors.push(`refresh: ${error instanceof Error ? error.message : "failed"}`);
+          }
+        } else {
+          resultMessage += " The community service is not configured, so this entry is only in your ranking.";
+        }
+
+        closeCreateCosplayerDialog();
+        if (sharedErrors.length) {
+          showStatus(`${resultMessage} Some shared details could not be saved (${sharedErrors.join("; ")}).`, true);
+        } else {
+          showStatus(resultMessage, false);
+        }
+      } catch (error) {
+        createCosplayerStatus.textContent = `Your ranking was saved locally, but the community profile could not be created: ${error instanceof Error ? error.message : "check the Supabase setup."}`;
+        createCosplayerStatus.classList.add("error");
+      } finally {
+        submitButton.disabled = false;
+      }
+    });
 
     form.addEventListener("submit", async (event) => {
       event.preventDefault();

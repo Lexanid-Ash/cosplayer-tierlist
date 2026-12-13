@@ -891,6 +891,45 @@ begin
 end;
 $$;
 
+create or replace function public.create_cosplayer_profile(
+  p_display_name text,
+  p_facebook_url text default ''
+)
+returns table (name_key text, display_name text, owner_id uuid)
+language plpgsql
+security definer
+set search_path = public, pg_temp
+as $$
+declare
+  v_name_key text := lower(btrim(p_display_name));
+  v_display_name text := btrim(p_display_name);
+  v_facebook_url text := btrim(coalesce(p_facebook_url, ''));
+  v_owner_id uuid := auth.uid();
+begin
+  if v_name_key is null or char_length(v_display_name) not between 1 and 80 then
+    raise exception 'Cosplayer names must be between 1 and 80 characters.';
+  end if;
+  if char_length(v_facebook_url) > 2048
+    or (v_facebook_url <> '' and v_facebook_url !~* '^https?://') then
+    raise exception 'Enter a valid HTTP or HTTPS profile link.';
+  end if;
+
+  insert into public.cosplayer_name_directory (name_key, display_name, owner_id)
+  values (v_name_key, v_display_name, v_owner_id)
+  on conflict (name_key) do nothing;
+  if not found then
+    raise exception 'A community cosplayer with that name already exists.';
+  end if;
+
+  if v_facebook_url <> '' then
+    insert into public.cosplayer_facebook_profiles (name_key, display_name, facebook_url, updated_at)
+    values (v_name_key, v_display_name, v_facebook_url, clock_timestamp());
+  end if;
+
+  return query select v_name_key, v_display_name, v_owner_id;
+end;
+$$;
+
 create or replace function public.set_cosplayer_facebook_url(
   p_name_key text,
   p_display_name text,
@@ -1736,6 +1775,7 @@ revoke all on function public.save_my_profile(text, text, text, text) from publi
 revoke all on function public.connect_cosplayer_mutual(uuid) from public, anon, authenticated;
 revoke all on function public.get_cosplayer_mutuals() from public, anon, authenticated;
 revoke all on function public.register_cosplayer_names(text[]) from public, anon, authenticated;
+revoke all on function public.create_cosplayer_profile(text, text) from public, anon, authenticated;
 revoke all on function public.set_cosplayer_facebook_url(text, text, text) from public, anon, authenticated;
 revoke all on function public.rename_owned_cosplayer(text, text) from public, anon, authenticated;
 revoke all on function public.set_cosplayer_photo(text, text, text) from public, anon, authenticated;
@@ -1761,6 +1801,7 @@ grant execute on function public.save_my_profile(text, text, text, text) to auth
 grant execute on function public.connect_cosplayer_mutual(uuid) to authenticated;
 grant execute on function public.get_cosplayer_mutuals() to authenticated;
 grant execute on function public.register_cosplayer_names(text[]) to authenticated;
+grant execute on function public.create_cosplayer_profile(text, text) to anon, authenticated;
 grant execute on function public.set_cosplayer_facebook_url(text, text, text) to authenticated;
 grant execute on function public.rename_owned_cosplayer(text, text) to authenticated;
 grant execute on function public.set_cosplayer_photo(text, text, text) to authenticated;

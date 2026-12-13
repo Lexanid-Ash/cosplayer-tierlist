@@ -45,7 +45,8 @@ The query inserts no row if the email does not match an account. Do not make mod
 
 ## Ownership and shared changes
 
-- When signed in, a newly added community cosplayer is owned by that account. Its owner can rename or remove the shared entry, edit its Facebook URL, and change its shared photo without a vote. Names added while signed out remain local to that visitor.
+- **Create New Cosplayer** adds a cosplayer to the current visitor's ranking and publishes a new community name and profile link. Signed-in creators own the new entry immediately and can publish its cropped photo. Signed-out visitors create an unowned public entry; their photo and notes remain only in their local ranking. Run the updated SQL setup to enable this feature.
+- When signed in, a newly added community cosplayer is owned by that account. Its owner can rename or remove the shared entry, edit its Facebook URL, and change its shared photo without a vote. Names added through the regular **Add a cosplayer** form while signed out remain local; **Create New Cosplayer** publishes an unowned community entry.
 - Other signed-in users can request a transfer from an owner. The current owner reviews that request.
 - Older entries without an owner require moderator approval to claim. Releasing ownership returns an entry to the unowned state.
 - Removing an owned community entry deletes its shared name, Facebook link, photo records, proposals, votes, and related notifications. Any copy in another visitor's private ranking remains in that visitor's browser.
