@@ -91,6 +91,18 @@
     .account-toolbar-actions { gap: 8px; }
     .account-toolbar-actions button, .account-tabs button { min-height: 40px; padding: 0 16px; }
     .account-toolbar-actions span { color: #281633; }
+    .claim-signin-prompt {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 12px;
+      padding: 12px 14px;
+      border: 1px solid #705389;
+      border-radius: 12px;
+      background: #251b2f;
+    }
+    .claim-signin-prompt p { margin: 0; font-size: .9rem; }
     .account-panel { display: grid; gap: 18px; margin-top: 18px; }
     .account-tabs {
       justify-content: flex-start;
@@ -1142,6 +1154,7 @@
       .account-toolbar { align-items: flex-start; }
       .account-toolbar-actions { width: 100%; }
       .account-toolbar-actions button { flex: 1; }
+      .claim-signin-prompt { align-items: stretch; flex-direction: column; }
       .account-tabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .account-tabs button { padding: 0 8px; }
       .profile-cover { height: 150px; }
@@ -1205,6 +1218,10 @@
           <button type="button" id="notifications-toggle">Notifications <span id="notification-count"></span></button>
           <button type="button" id="inbox-toggle">Inbox <span id="inbox-count"></span></button>
         </div>
+      </div>
+      <div class="claim-signin-prompt" id="claim-signin-prompt" hidden>
+        <p>Sign in to claim a character</p>
+        <button type="button" id="claim-signin-open">Sign in</button>
       </div>
       <div class="account-panel" id="account-panel" hidden>
         <nav class="account-tabs" aria-label="Account sections">
@@ -1556,6 +1573,8 @@
     const photoVotePanel = document.querySelector("#photo-vote-panel");
     const accountState = document.querySelector("#account-state");
     const accountPanel = document.querySelector("#account-panel");
+    const claimSigninPrompt = document.querySelector("#claim-signin-prompt");
+    const claimSigninOpen = document.querySelector("#claim-signin-open");
     const accountStatus = document.querySelector("#account-status");
     const accountToggle = document.querySelector("#account-toggle");
     const notificationsToggle = document.querySelector("#notifications-toggle");
@@ -1678,6 +1697,11 @@
     accountToggle.addEventListener("click", () => {
       accountPanel.hidden = !accountPanel.hidden;
       if (!accountPanel.hidden) setAccountTab("account");
+    });
+    claimSigninOpen.addEventListener("click", () => {
+      accountPanel.hidden = false;
+      setAccountTab("account");
+      signInForm.elements.email.focus();
     });
     notificationsToggle.addEventListener("click", () => {
       accountPanel.hidden = false;
@@ -2561,6 +2585,7 @@
       accountState.textContent = signedIn
         ? currentProfile ? `Signed in as @${currentProfile.username}` : "Signed in · finish your profile setup"
         : "Not signed in";
+      claimSigninPrompt.hidden = signedIn || !sharedPhotosEnabled;
       authForms.hidden = signedIn;
       profileEditor.hidden = !signedIn;
       notificationsToggle.disabled = !signedIn;
